@@ -3,115 +3,405 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rail — Heard Design System</title>
+  <title>Heard Guest Menu</title>
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <!-- Lucide Icons (CDN) -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-  <!-- Rail tokens and components -->
   <link rel="stylesheet" href="rail/tokens.css">
   <link rel="stylesheet" href="rail/components/Button.css">
   <link rel="stylesheet" href="rail/components/Input.css">
   <link rel="stylesheet" href="rail/components/Stepper.css">
   <link rel="stylesheet" href="rail/components/Select.css">
   <link rel="stylesheet" href="rail/components/Checkbox.css">
-  <link rel="stylesheet" href="rail/components/Switch.css">
   <link rel="stylesheet" href="rail/components/Badge.css">
   <link rel="stylesheet" href="rail/components/Card.css">
-  <link rel="stylesheet" href="rail/components/ListRow.css">
   <link rel="stylesheet" href="rail/components/Dialog.css">
   <link rel="stylesheet" href="rail/components/Toast.css">
   <link rel="stylesheet" href="rail/components/Tabs.css">
-  <link rel="stylesheet" href="rail/components/Logo.css">
-  <link rel="stylesheet" href="rail/utilities/reset.css">
-  <link rel="stylesheet" href="rail/layouts/page.css">
-  <meta property="og:image" content="https://bolt.new/static/og_default.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
-  <!--
-    Rail Starter — Heard Design System
+  <div id="app">
+    <div class="rail-tabs rail-tabs--segmented" role="tablist" aria-label="Guest density preview">
+      <button class="rail-tab rail-tab--active" type="button" role="tab" aria-selected="true" aria-controls="comfortable-screen" data-density-tab="comfortable">Comfortable</button>
+      <button class="rail-tab" type="button" role="tab" aria-selected="false" aria-controls="compact-screen" data-density-tab="compact">Compact</button>
+    </div>
 
-    HOW TO USE THIS FILE:
-
-    1. This is a starting point. Replace the content below with your feature.
-
-    2. Set density + environment on the outermost container:
-       - Guest phone:    class="density-comfortable env-standard"
-       - Guest desktop:  class="density-compact env-standard"
-       - Line (always):  class="density-service env-high-glare surface-line"
-
-    3. Use only Rail components and tokens. Never hardcode colors,
-       spacing, or type sizes. Use var(--token-name) for everything.
-
-    4. See /gallery.html for every component rendered at each density,
-       and /RAIL.md for the class names and tokens in writing.
-
-    5. /legacy/ is Heard as it ships today. Test it, don't fix it.
-  -->
-
-  <div id="app" class="density-comfortable env-standard">
-    <header class="page-header stack stack--sm">
-      <h1 class="type-heading">Rail Starter</h1>
-      <p class="type-body" style="color: var(--text-secondary);">
-        Heard Design System — ready for your feature build.
-      </p>
-      <p class="type-caption" style="color: var(--text-secondary);">
-        <a href="gallery.html">Component gallery</a> &middot;
-        <a href="RAIL.md">RAIL.md</a> &middot;
-        <a href="legacy/">The current state</a>
-      </p>
-    </header>
-
-    <main class="page-main">
-      <!-- Your feature goes here -->
-
-      <section class="page-section stack stack--md">
-
-        <div class="inline inline--sm" style="flex-wrap: wrap;">
-          <button class="rail-button rail-button--primary">
-            Add to Cart
-          </button>
-          <button class="rail-button rail-button--secondary">
-            View Menu
-          </button>
-          <button class="rail-button rail-button--tertiary">
-            Cancel
-          </button>
-        </div>
-
-        <div class="rail-input">
-          <label class="rail-input__label" for="demo-input">Search restaurants</label>
-          <input class="rail-input__field" type="search" id="demo-input" placeholder="Pizza, sushi, tacos...">
-          <span class="rail-input__helper">Try a dish, a cuisine, or a neighborhood.</span>
-        </div>
-
-        <div class="rail-card">
-          <div class="rail-card__body">
-            <h3 class="rail-card__title">Margherita Pizza</h3>
-            <p class="rail-card__description">Fresh mozzarella, San Marzano tomatoes, basil, olive oil</p>
-            <div class="rail-card__meta">
-              <span>$14.50</span>
-              <span>12 min</span>
-            </div>
-          </div>
-        </div>
-
+    <main>
+      <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu">
+        <p class="type-caption">Loading menu preview...</p>
+      </section>
+      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden>
+        <p class="type-caption">Loading menu preview...</p>
       </section>
     </main>
   </div>
 
   <script>
-    // Initialize Lucide icons
-    if (typeof lucide !== 'undefined') {
-      lucide.createIcons();
-    }
+    const menuData = {
+      tacos: [
+        { id: 'al-pastor', name: 'Al Pastor Taco', price: 4.25, description: 'Spit-roasted marinated pork, grilled pineapple, white onion, cilantro.' },
+        { id: 'carne-asada', name: 'Carne Asada Taco', price: 4.75, description: 'Grilled skirt steak, white onion, cilantro, lime.' },
+        { id: 'carnitas', name: 'Carnitas Taco', price: 4.50, description: 'Slow-braised pork, pickled onion, cilantro, salsa verde.' },
+        { id: 'chicken-tinga', name: 'Chicken Tinga Taco', price: 4.25, description: 'Chipotle-braised chicken, crema, avocado, crispy tortilla.' }
+      ],
+      burritos: [
+        { id: 'brasa-burrito', name: 'La Brasa Burrito', price: 13.50, description: 'Choice of filling, rice, beans, queso, salsa, and fresh toppings.' },
+        { id: 'california-bowl', name: 'California Bowl', price: 14.25, description: 'Rice, beans, carne asada, guacamole, pico de gallo, and crema.' }
+      ],
+      sides: [
+        { id: 'chips-guacamole', name: 'Chips & Guacamole', price: 8.00, description: 'House-fried corn chips with fresh avocado, lime, and cilantro.' },
+        { id: 'mexican-rice', name: 'Mexican Rice', price: 3.50, description: 'Tomato-seasoned rice with roasted garlic and herbs.' },
+        { id: 'street-corn', name: 'Street Corn', price: 5.50, description: 'Grilled corn, cotija, chile-lime crema, and cilantro.' }
+      ],
+      drinks: [
+        { id: 'horchata', name: 'Horchata', price: 3.25, description: 'House-made rice milk with cinnamon and vanilla.' },
+        { id: 'jarritos', name: 'Jarritos', price: 3.00, description: 'Choose from mandarin, lime, pineapple, or fruit punch.' },
+        { id: 'agua-fresca', name: 'Agua Fresca', price: 3.75, description: 'Seasonal fruit blended with lime and a little sweetness.' }
+      ]
+    };
+
+    const categoryLabels = {
+      tacos: 'Tacos',
+      burritos: 'Burritos & Bowls',
+      sides: 'Sides',
+      drinks: 'Drinks'
+    };
+
+    const formatMoney = (amount) => `$${amount.toFixed(2)}`;
+
+    const getMenuItem = (id) => Object.values(menuData).flat().find((item) => item.id === id);
+
+    const renderMenuCards = (category) => menuData[category].map((item) => `
+      <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
+        <div class="rail-card__body">
+          <div class="rail-card__meta">
+            <span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>
+            <span>${formatMoney(item.price)}</span>
+          </div>
+          <h3 class="rail-card__title">${item.name}</h3>
+          <p class="rail-card__description">${item.description}</p>
+        </div>
+      </article>
+    `).join('');
+
+    const renderCategoryTabs = () => Object.entries(categoryLabels).map(([category, label], index) => `
+      <button class="rail-tab${index === 0 ? ' rail-tab--active' : ''}" type="button" role="tab" aria-selected="${index === 0}" aria-controls="menu-panel-${category}" data-category-tab="${category}">${label}</button>
+    `).join('');
+
+    const renderCategoryPanels = () => Object.keys(categoryLabels).map((category, index) => `
+      <div class="rail-tab-panel" id="menu-panel-${category}" role="tabpanel" aria-label="${categoryLabels[category]}"${index === 0 ? '' : ' hidden'}>
+        <div class="rail-card__body">
+          <h2 class="type-heading">${categoryLabels[category]}</h2>
+          ${category === 'tacos' ? '<p class="type-body">Served on two corn tortillas unless you say otherwise.</p>' : '<p class="type-body">Made to order with fresh ingredients from La Brasa.</p>'}
+        </div>
+        <div class="rail-card__body">${renderMenuCards(category)}</div>
+      </div>
+    `).join('');
+
+    const renderDialog = (density) => `
+      <div class="rail-dialog-backdrop" data-dialog-backdrop hidden></div>
+      <dialog class="rail-dialog" data-item-dialog aria-labelledby="item-dialog-title-${density}">
+        <div class="rail-dialog__header">
+          <h2 class="rail-dialog__title" id="item-dialog-title-${density}">Customize your item</h2>
+          <button class="rail-dialog__close" type="button" aria-label="Close customization dialog" data-dialog-close>&times;</button>
+        </div>
+        <form class="rail-dialog__body" data-item-form>
+          <p class="type-heading" data-dialog-item-name>Menu item</p>
+          <p data-dialog-item-description>Choose your preferences below.</p>
+
+          <div class="rail-select" data-custom-select>
+            <label class="rail-select__label" for="tortilla-${density}">Tortilla</label>
+            <button class="rail-select__trigger" type="button" id="tortilla-${density}" aria-haspopup="listbox" aria-expanded="false">
+              <span class="rail-select__value">Corn</span>
+              <span class="rail-select__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <ul class="rail-select__dropdown" role="listbox" aria-labelledby="tortilla-${density}">
+              <li class="rail-select__option rail-select__option--selected" role="option" aria-selected="true" data-value="Corn">Corn</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="Flour">Flour</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="Lettuce wrap">Lettuce wrap</li>
+            </ul>
+          </div>
+
+          <div class="rail-select" data-custom-select>
+            <label class="rail-select__label" for="salsa-${density}">Salsa</label>
+            <button class="rail-select__trigger" type="button" id="salsa-${density}" aria-haspopup="listbox" aria-expanded="false">
+              <span class="rail-select__value">Roja</span>
+              <span class="rail-select__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <ul class="rail-select__dropdown" role="listbox" aria-labelledby="salsa-${density}">
+              <li class="rail-select__option rail-select__option--selected" role="option" aria-selected="true" data-value="Roja">Roja</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="Verde">Verde</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="No salsa">No salsa</li>
+            </ul>
+          </div>
+
+          <fieldset class="rail-checkbox-group">
+            <legend class="rail-checkbox-group__legend">Add-ons</legend>
+            <label class="rail-checkbox">
+              <input class="rail-checkbox__input" type="checkbox" data-addon="Guacamole" data-price="2.50">
+              <span class="rail-checkbox__box" aria-hidden="true"></span>
+              <span class="rail-checkbox__label">Guacamole (+$2.50)</span>
+            </label>
+            <label class="rail-checkbox">
+              <input class="rail-checkbox__input" type="checkbox" data-addon="Extra cheese" data-price="1.25">
+              <span class="rail-checkbox__box" aria-hidden="true"></span>
+              <span class="rail-checkbox__label">Extra cheese (+$1.25)</span>
+            </label>
+          </fieldset>
+
+          <div class="rail-input rail-input--multi-line">
+            <label class="rail-input__label" for="special-instructions-${density}">Special instructions</label>
+            <textarea class="rail-input__field rail-input__field--textarea" id="special-instructions-${density}" rows="3" maxlength="160" placeholder="Anything the kitchen should know?"></textarea>
+            <div class="rail-input__footer">
+              <span class="rail-input__helper">Optional</span>
+              <span class="rail-input__char-count">0 / 160</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="type-label">Quantity</p>
+            <div class="rail-stepper" data-stepper>
+              <button class="rail-stepper__button rail-stepper__button--decrement" type="button" aria-label="Decrease quantity">&minus;</button>
+              <span class="rail-stepper__value" aria-live="polite">1</span>
+              <button class="rail-stepper__button rail-stepper__button--increment" type="button" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        </form>
+        <div class="rail-dialog__footer">
+          <button class="rail-dialog__btn rail-dialog__btn--secondary" type="button" data-dialog-cancel>Cancel</button>
+          <button class="rail-dialog__btn rail-dialog__btn--primary" type="button" data-add-to-cart>Add to cart</button>
+        </div>
+      </dialog>
+    `;
+
+    const renderScreen = (density) => `
+      <header>
+        <p class="type-body">Pickup</p>
+        <h1 class="type-display">Taquería La Brasa</h1>
+        <p class="type-body">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+      </header>
+
+      <section class="rail-card">
+        <div class="rail-card__body">
+          <div class="rail-card__meta">
+            <span class="rail-badge rail-badge--status rail-badge--success" aria-label="Ready soon"></span>
+            <span class="type-label">Ready in about 20 min</span>
+            <span>Estimated pickup 8:29 PM</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="type-display">Menu</h2>
+      </section>
+
+      <section class="rail-card">
+        <div class="rail-card__body">
+          <div class="rail-card__meta">
+            <span>Order again <span aria-hidden="true">&bull;</span> Thursday</span>
+            <span class="rail-badge rail-badge--label rail-badge--success">Last order</span>
+          </div>
+          <p class="rail-card__description">2&times; Al Pastor Taco <span aria-hidden="true">&bull;</span> Baja Fish Taco <span aria-hidden="true">&bull;</span> Chips &amp; Guacamole <span aria-hidden="true">&bull;</span> Horchata</p>
+        </div>
+        <div class="rail-card__actions">
+          <button class="rail-button rail-button--secondary" type="button" data-reorder>Order again</button>
+        </div>
+      </section>
+
+      <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">
+        ${renderCategoryTabs()}
+      </nav>
+      <section>${renderCategoryPanels()}</section>
+
+      <footer class="rail-card">
+        <div class="rail-card__body">
+          <div class="rail-card__meta">
+            <span><strong data-cart-count>2</strong> items</span>
+            <strong data-cart-total>$10.61</strong>
+          </div>
+          <p class="type-caption">*Includes a 12% restaurant service fee</p>
+          <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-go-to-order>Go to your order</button>
+        </div>
+      </footer>
+
+      ${renderDialog(density)}
+      <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
+    `;
+
+    document.querySelectorAll('[data-screen]').forEach((screen) => {
+      screen.innerHTML = renderScreen(screen.dataset.screen);
+    });
+
+    const updateCart = (screen, count, total) => {
+      screen.querySelector('[data-cart-count]').textContent = String(count);
+      screen.querySelector('[data-cart-total]').textContent = formatMoney(total);
+    };
+
+    const showToast = (screen, message) => {
+      const region = screen.querySelector('[data-toast-region]');
+      region.innerHTML = `
+        <div class="rail-toast rail-toast--success" role="alert">
+          <div class="rail-toast__icon" aria-hidden="true">&#10003;</div>
+          <div class="rail-toast__content"><span class="rail-toast__message"></span></div>
+          <button class="rail-toast__dismiss" type="button" aria-label="Dismiss notification">&times;</button>
+        </div>
+      `;
+      region.querySelector('.rail-toast__message').textContent = message;
+      region.querySelector('.rail-toast__dismiss').addEventListener('click', () => {
+        region.replaceChildren();
+      });
+      window.setTimeout(() => {
+        if (region.querySelector('.rail-toast')) {
+          region.replaceChildren();
+        }
+      }, 3500);
+    };
+
+    const closeDialog = (screen) => {
+      const dialog = screen.querySelector('[data-item-dialog]');
+      dialog.removeAttribute('open');
+      screen.querySelector('[data-dialog-backdrop]').hidden = true;
+    };
+
+    const openDialog = (screen, item) => {
+      const dialog = screen.querySelector('[data-item-dialog]');
+      screen.querySelector('[data-dialog-item-name]').textContent = item.name;
+      screen.querySelector('[data-dialog-item-description]').textContent = item.description;
+      screen.querySelector('[data-dialog-backdrop]').hidden = false;
+      dialog.setAttribute('open', '');
+      dialog.querySelector('[data-item-form]').reset();
+      dialog.querySelectorAll('[data-custom-select]').forEach((select) => {
+        select.classList.remove('rail-select--open');
+        select.querySelector('.rail-select__value').textContent = select.querySelector('.rail-select__option').dataset.value;
+        select.querySelectorAll('.rail-select__option').forEach((option, index) => {
+          option.classList.toggle('rail-select__option--selected', index === 0);
+          option.setAttribute('aria-selected', String(index === 0));
+        });
+      });
+      dialog.querySelector('[data-stepper] .rail-stepper__value').textContent = '1';
+      dialog.querySelector('[data-item-form] textarea').dispatchEvent(new Event('input'));
+      dialog.querySelector('[data-dialog-close]').focus();
+      dialog.dataset.itemId = item.id;
+    };
+
+    const setupSelects = (screen) => {
+      screen.querySelectorAll('[data-custom-select]').forEach((select) => {
+        const trigger = select.querySelector('.rail-select__trigger');
+        trigger.addEventListener('click', () => {
+          const willOpen = !select.classList.contains('rail-select--open');
+          screen.querySelectorAll('[data-custom-select]').forEach((other) => other.classList.remove('rail-select--open'));
+          select.classList.toggle('rail-select--open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        });
+        select.querySelectorAll('.rail-select__option').forEach((option) => {
+          option.addEventListener('click', () => {
+            select.querySelector('.rail-select__value').textContent = option.dataset.value;
+            select.querySelectorAll('.rail-select__option').forEach((item) => {
+              const isSelected = item === option;
+              item.classList.toggle('rail-select__option--selected', isSelected);
+              item.setAttribute('aria-selected', String(isSelected));
+            });
+            select.classList.remove('rail-select--open');
+            trigger.setAttribute('aria-expanded', 'false');
+          });
+        });
+      });
+    };
+
+    const setupScreen = (screen) => {
+      let cartCount = 2;
+      let cartTotal = 10.61;
+      let currentItem = null;
+
+      screen.querySelectorAll('[data-category-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const category = tab.dataset.categoryTab;
+          screen.querySelectorAll('[data-category-tab]').forEach((item) => {
+            const selected = item === tab;
+            item.classList.toggle('rail-tab--active', selected);
+            item.setAttribute('aria-selected', String(selected));
+          });
+          screen.querySelectorAll('.rail-tab-panel').forEach((panel) => {
+            panel.hidden = panel.id !== `menu-panel-${category}`;
+          });
+        });
+      });
+
+      screen.querySelectorAll('[data-menu-item]').forEach((card) => {
+        const openItem = () => {
+          currentItem = getMenuItem(card.dataset.menuItem);
+          openDialog(screen, currentItem);
+        };
+        card.addEventListener('click', openItem);
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openItem();
+          }
+        });
+      });
+
+      const dialog = screen.querySelector('[data-item-dialog]');
+      const form = screen.querySelector('[data-item-form]');
+      const textarea = form.querySelector('textarea');
+      const charCount = form.querySelector('.rail-input__char-count');
+      textarea.addEventListener('input', () => {
+        charCount.textContent = `${textarea.value.length} / 160`;
+      });
+
+      const stepper = form.querySelector('[data-stepper]');
+      const stepperValue = stepper.querySelector('.rail-stepper__value');
+      stepper.querySelector('.rail-stepper__button--decrement').addEventListener('click', () => {
+        stepperValue.textContent = String(Math.max(1, Number(stepperValue.textContent) - 1));
+      });
+      stepper.querySelector('.rail-stepper__button--increment').addEventListener('click', () => {
+        stepperValue.textContent = String(Math.min(10, Number(stepperValue.textContent) + 1));
+      });
+
+      const addToCart = () => {
+        if (!currentItem) return;
+        const quantity = Number(stepperValue.textContent);
+        const addOnTotal = [...form.querySelectorAll('[data-price]:checked')].reduce((sum, checkbox) => sum + Number(checkbox.dataset.price), 0);
+        cartCount += quantity;
+        cartTotal += (currentItem.price + addOnTotal) * quantity;
+        updateCart(screen, cartCount, cartTotal);
+        closeDialog(screen);
+        showToast(screen, `${quantity} ${currentItem.name}${quantity === 1 ? '' : 's'} added to your order.`);
+      };
+
+      screen.querySelector('[data-add-to-cart]').addEventListener('click', addToCart);
+      screen.querySelector('[data-dialog-cancel]').addEventListener('click', () => closeDialog(screen));
+      screen.querySelector('[data-dialog-close]').addEventListener('click', () => closeDialog(screen));
+      screen.querySelector('[data-dialog-backdrop]').addEventListener('click', () => closeDialog(screen));
+      screen.querySelector('[data-reorder]').addEventListener('click', () => {
+        cartCount = 2;
+        cartTotal = 10.61;
+        updateCart(screen, cartCount, cartTotal);
+        showToast(screen, 'Your last order was added to the cart.');
+      });
+      screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
+        showToast(screen, 'Your order is ready to review.');
+      });
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeDialog(screen);
+      });
+
+      setupSelects(screen);
+    };
+
+    document.querySelectorAll('[data-screen]').forEach(setupScreen);
+
+    document.querySelectorAll('[data-density-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const density = tab.dataset.densityTab;
+        document.querySelectorAll('[data-density-tab]').forEach((item) => {
+          const selected = item === tab;
+          item.classList.toggle('rail-tab--active', selected);
+          item.setAttribute('aria-selected', String(selected));
+        });
+        document.querySelectorAll('[data-screen]').forEach((screen) => {
+          screen.hidden = screen.dataset.screen !== density;
+        });
+      });
+    });
   </script>
 </body>
 </html>
