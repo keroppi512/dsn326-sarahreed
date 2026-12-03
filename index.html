@@ -69,6 +69,104 @@
 
     const getMenuItem = (id) => Object.values(menuData).flat().find((item) => item.id === id);
 
+    const getInitialCartItems = () => [
+      { ...getMenuItem('al-pastor'), quantity: 1, specialInstructions: '' },
+      { ...getMenuItem('carnitas'), quantity: 1, specialInstructions: '' }
+    ];
+
+    const getOrderTotals = (items) => {
+      const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const serviceFee = Math.round(subtotal * 0.12 * 100) / 100;
+      const tax = Math.round(subtotal * 0.0925 * 100) / 100;
+      return {
+        subtotal,
+        serviceFee,
+        tax,
+        total: subtotal + serviceFee + tax,
+        count: items.reduce((sum, item) => sum + item.quantity, 0)
+      };
+    };
+
+    const escapeHtml = (value) => String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+    const renderOrderItems = (items, density) => items.map((item, index) => `
+      <article class="rail-card" data-order-card data-order-index="${index}">
+        <div class="rail-card__body">
+          <div class="rail-card__meta">
+            <h3 class="rail-card__title">${item.name}</h3>
+            <span>${formatMoney(item.price)}</span>
+          </div>
+          <div class="rail-card__meta">
+            <div class="rail-stepper" data-order-stepper>
+              <button class="rail-stepper__button rail-stepper__button--decrement" type="button" aria-label="Decrease ${item.name} quantity" data-order-decrement>&minus;</button>
+              <span class="rail-stepper__value" aria-live="polite">${item.quantity}</span>
+              <button class="rail-stepper__button rail-stepper__button--increment" type="button" aria-label="Increase ${item.name} quantity" data-order-increment>+</button>
+            </div>
+            <button class="rail-button rail-button--tertiary" type="button" data-order-remove>Remove</button>
+          </div>
+          <div class="rail-input">
+            <label class="rail-input__label" for="order-instructions-${density}-${index}">Special instructions</label>
+            <input class="rail-input__field" id="order-instructions-${density}-${index}" type="text" maxlength="160" placeholder="Special instructions" value="${escapeHtml(item.specialInstructions)}" data-order-instructions>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    const renderOrderView = (density) => `
+      <div data-order-view hidden>
+        <header class="rail-card__body">
+          <div class="rail-card__meta">
+            <button class="rail-button rail-button--tertiary" type="button" data-order-back>&larr; Back</button>
+            <span class="type-caption">Step 1</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand">1 of 5</span>
+          </div>
+          <h1 class="type-display" style="margin: 0;">Your Order</h1>
+        </header>
+
+        <section class="rail-card__body">
+          <h2 class="type-display" style="margin: 0;">Your order</h2>
+          <p class="type-body" style="margin: 0;"><span data-order-count>2</span> items</p>
+        </section>
+
+        <section data-order-items aria-label="Items in your order"></section>
+
+        <section class="rail-card">
+          <div class="rail-card__body">
+            <div class="rail-input">
+              <label class="rail-input__label" for="promo-code-${density}">Promo code</label>
+              <input class="rail-input__field" id="promo-code-${density}" type="text" placeholder="Enter a code">
+            </div>
+            <div class="rail-card__actions">
+              <button class="rail-button rail-button--secondary" type="button" data-apply-promo>Apply</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card__body">
+            <div class="rail-card__meta"><span>Subtotal</span><span data-order-subtotal>$8.75</span></div>
+            <div class="rail-card__meta"><span>Service Fee (12%)</span><span data-order-service-fee>$1.05</span></div>
+            <div class="rail-card__meta"><span>Tax</span><span data-order-tax>$0.81</span></div>
+          </div>
+        </section>
+
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+          <div class="rail-card__body">
+            <div class="rail-card__meta">
+              <span class="type-body">Total</span>
+              <strong class="type-body" data-order-total>$10.61</strong>
+            </div>
+            <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-choose-pickup>Choose a pickup time</button>
+          </div>
+        </footer>
+      </div>
+    `;
+
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
@@ -173,6 +271,7 @@
     `;
 
     const renderScreen = (density) => `
+      <div data-menu-view>
       <header class="rail-card__body">
         <p class="type-body" style="margin: 0;">Pickup</p>
         <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
@@ -221,7 +320,9 @@
           <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-go-to-order>Go to your order</button>
         </div>
       </footer>
+      </div>
 
+      ${renderOrderView(density)}
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
@@ -230,9 +331,21 @@
       screen.innerHTML = renderScreen(screen.dataset.screen);
     });
 
-    const updateCart = (screen, count, total) => {
-      screen.querySelector('[data-cart-count]').textContent = String(count);
-      screen.querySelector('[data-cart-total]').textContent = formatMoney(total);
+    const updateCart = (screen, items) => {
+      const totals = getOrderTotals(items);
+      screen.querySelector('[data-cart-count]').textContent = String(totals.count);
+      screen.querySelector('[data-cart-total]').textContent = formatMoney(totals.total);
+    };
+
+    const refreshOrderView = (screen, items) => {
+      const orderView = screen.querySelector('[data-order-view]');
+      const totals = getOrderTotals(items);
+      orderView.querySelector('[data-order-items]').innerHTML = renderOrderItems(items, screen.dataset.screen);
+      orderView.querySelector('[data-order-count]').textContent = String(totals.count);
+      orderView.querySelector('[data-order-subtotal]').textContent = formatMoney(totals.subtotal);
+      orderView.querySelector('[data-order-service-fee]').textContent = formatMoney(totals.serviceFee);
+      orderView.querySelector('[data-order-tax]').textContent = formatMoney(totals.tax);
+      orderView.querySelector('[data-order-total]').textContent = formatMoney(totals.total);
     };
 
     const showToast = (screen, message) => {
@@ -307,8 +420,7 @@
     };
 
     const setupScreen = (screen) => {
-      let cartCount = 2;
-      let cartTotal = 10.61;
+      let cartItems = getInitialCartItems();
       let currentItem = null;
 
       screen.querySelectorAll('[data-category-tab]').forEach((tab) => {
@@ -360,9 +472,16 @@
         if (!currentItem) return;
         const quantity = Number(stepperValue.textContent);
         const addOnTotal = [...form.querySelectorAll('[data-price]:checked')].reduce((sum, checkbox) => sum + Number(checkbox.dataset.price), 0);
-        cartCount += quantity;
-        cartTotal += (currentItem.price + addOnTotal) * quantity;
-        updateCart(screen, cartCount, cartTotal);
+        const addOnNames = [...form.querySelectorAll('[data-price]:checked')].map((checkbox) => checkbox.dataset.addon);
+        cartItems.push({
+          ...currentItem,
+          price: currentItem.price + addOnTotal,
+          name: addOnNames.length ? `${currentItem.name} + ${addOnNames.join(', ')}` : currentItem.name,
+          quantity,
+          specialInstructions: textarea.value.trim()
+        });
+        updateCart(screen, cartItems);
+        refreshOrderView(screen, cartItems);
         closeDialog(screen);
         showToast(screen, `${quantity} ${currentItem.name}${quantity === 1 ? '' : 's'} added to your order.`);
       };
@@ -372,18 +491,64 @@
       screen.querySelector('[data-dialog-close]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-dialog-backdrop]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-reorder]').addEventListener('click', () => {
-        cartCount = 2;
-        cartTotal = 10.61;
-        updateCart(screen, cartCount, cartTotal);
+        cartItems = getInitialCartItems();
+        updateCart(screen, cartItems);
+        refreshOrderView(screen, cartItems);
         showToast(screen, 'Your last order was added to the cart.');
       });
+
+      const menuView = screen.querySelector('[data-menu-view]');
+      const orderView = screen.querySelector('[data-order-view]');
       screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
-        showToast(screen, 'Your order is ready to review.');
+        refreshOrderView(screen, cartItems);
+        menuView.hidden = true;
+        orderView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-order-back]').addEventListener('click', () => {
+        orderView.hidden = true;
+        menuView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+
+      orderView.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.matches('[data-apply-promo]')) {
+          showToast(screen, 'Promo codes will be available at checkout.');
+          return;
+        }
+        if (button.matches('[data-choose-pickup]')) {
+          showToast(screen, 'Pickup times are next.');
+          return;
+        }
+        const card = button.closest('[data-order-card]');
+        if (!card) return;
+        const index = Number(card.dataset.orderIndex);
+        if (button.matches('[data-order-remove]')) {
+          cartItems.splice(index, 1);
+        } else if (button.matches('[data-order-increment]')) {
+          cartItems[index].quantity = Math.min(10, cartItems[index].quantity + 1);
+        } else if (button.matches('[data-order-decrement]')) {
+          cartItems[index].quantity -= 1;
+          if (cartItems[index].quantity <= 0) cartItems.splice(index, 1);
+        } else {
+          return;
+        }
+        updateCart(screen, cartItems);
+        refreshOrderView(screen, cartItems);
+      });
+      orderView.addEventListener('input', (event) => {
+        if (!event.target.matches('[data-order-instructions]')) return;
+        const card = event.target.closest('[data-order-card]');
+        cartItems[Number(card.dataset.orderIndex)].specialInstructions = event.target.value;
       });
       dialog.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') closeDialog(screen);
       });
 
+      updateCart(screen, cartItems);
+      refreshOrderView(screen, cartItems);
       setupSelects(screen);
     };
 

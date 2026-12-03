@@ -4,7 +4,7 @@
 
 - "Heard" system — restaurant/hospitality order-flow product with Guest (customer, phone-oriented) and Line (kitchen/staff, desktop) modes.
 - Currently building the **Guest side only**; Line work is out of scope for now.
-- Flow built screen-by-screen across sequential chats; Screen 1 (menu/ordering screen) is done. More screens follow.
+- Flow built screen-by-screen across sequential chats; Screen 1 (menu/ordering) done. Order review screen now also done. More screens may follow.
 
 ## Brand personality & voice
 
@@ -25,10 +25,15 @@
   - Top: restaurant name, address, order-completion time; reorder card with last order.
   - Scrollable menu cards with category tabs; item click → customization Dialog (Select options, Checkbox add-ons, special-instructions Input, quantity Stepper; Cancel / Add to cart).
   - Sticky footer: item count, price, fee disclaimer, "Go to order" button; Toast on add; density switcher at top.
-- Preview/runtime: the launcher originally relied on Python networking, which is unavailable in this environment. Replaced with a Node-based built-in static server (no new packages); project now starts and preview works. UI code untouched by this fix.
+- **Order review screen** (reached via "Go to your order"):
+  - Step indicator, item cards, promo code area, subtotal, service fee, tax, total, pickup-time button.
+  - Backed by a **shared real cart model** used by both menu and order view — cards reflect actual cart items, quantities, add-ons, and saved special instructions.
+  - Stepper on each card increases/decreases quantity (removal at zero allowed); special-instructions field pre-populated from what the user entered during customization.
+- Preview/runtime: original Python-based launcher replaced with a Node-based built-in static server (no new packages); preview works, UI code untouched.
 
 ## Open questions & assumptions
 
-- "Go to order" destination screen not yet defined — expected as the next chat in the flow.
-- Restaurant identity, real menu data source, and fee/price specifics are placeholders pending user input.
+- Restaurant identity, real menu data source, and fee/price specifics (service fee, tax rates) are placeholders pending user input.
+- Promo code behavior (validation, discounts) not yet defined — UI area exists only.
+- Pickup-time button behavior/destination not yet specified.
 - Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work here.
