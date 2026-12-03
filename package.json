@@ -4,7 +4,7 @@
   "private": true,
   "description": "Rail design system starter — Heard Guest + Line. Plain HTML, CSS and vanilla JS.",
   "scripts": {
-    "dev": "python3 -m http.server 5173",
+    "dev": "node server.mjs",
     "build": "python3 -c \"from pathlib import Path; assert Path('index.html').is_file(); print('Static preview files are ready')\""
   }
 }
