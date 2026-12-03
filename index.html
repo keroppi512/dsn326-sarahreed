@@ -215,6 +215,68 @@
       </div>
     `;
 
+    const renderTipView = (density) => {
+      const choices = [
+        { key: '0.18', label: '18%' },
+        { key: '0.20', label: '20%' },
+        { key: '0.22', label: '22%' },
+        { key: '0.25', label: '25%' },
+        { key: 'custom', label: 'Custom' },
+        { key: '0', label: 'No tip' }
+      ];
+      return `
+        <div data-tip-view hidden>
+          <header class="rail-card__body">
+            <div class="rail-card__meta">
+              <button class="rail-button rail-button--tertiary" type="button" data-tip-back>&larr; Back</button>
+              <span class="type-caption">Step 3</span>
+              <span class="rail-badge rail-badge--label rail-badge--brand">3 of 5</span>
+            </div>
+            <h1 class="type-display" style="margin: 0;">Add a tip</h1>
+          </header>
+
+          <section class="rail-card__body">
+            <p class="type-body" style="margin: 0;">100% of your tip goes to the crew at Taquería La Brasa.</p>
+            <p class="type-label" style="margin: 0;">Tip amount</p>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap-sm);">
+              ${choices.map((choice) => `
+                <div class="rail-card" role="button" tabindex="0" data-tip-choice="${choice.key}">
+                  <div class="rail-card__body">
+                    <span class="type-body">${choice.label}</span>
+                    <span class="type-mono" data-tip-amount>Enter</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="rail-input" data-custom-tip-input hidden>
+              <label class="rail-input__label" for="custom-tip-${density}">Custom tip amount</label>
+              <input class="rail-input__field" id="custom-tip-${density}" type="number" min="0" step="0.01" placeholder="Enter an amount">
+            </div>
+          </section>
+
+          <section class="rail-card">
+            <div class="rail-card__body">
+              <div class="rail-card__meta">
+                <span class="type-body">Total</span>
+                <strong class="type-body" data-tip-total>$10.61</strong>
+              </div>
+              <p class="type-body" style="margin: 0;">Includes fees, tax and tip.</p>
+            </div>
+          </section>
+
+          <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+            <div class="rail-card__body">
+              <div class="rail-card__meta">
+                <span class="type-body">Total</span>
+                <strong class="type-body" data-tip-footer-total>$10.61</strong>
+              </div>
+              <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-go-to-payment>Go to payment</button>
+            </div>
+          </footer>
+        </div>
+      `;
+    };
+
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
@@ -372,6 +434,7 @@
 
       ${renderOrderView(density)}
       ${renderPickupView(density)}
+      ${renderTipView(density)}
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
@@ -400,6 +463,26 @@
     const refreshPickupView = (screen, items) => {
       const pickupView = screen.querySelector('[data-pickup-view]');
       pickupView.querySelector('[data-pickup-total]').textContent = formatMoney(getOrderTotals(items).total);
+    };
+
+    const refreshTipView = (screen, items, selection) => {
+      const tipView = screen.querySelector('[data-tip-view]');
+      const baseTotal = getOrderTotals(items).total;
+      const customInput = tipView.querySelector('[data-custom-tip-input] input');
+      const customAmount = Number(customInput.value || 0);
+      const tipAmount = selection === 'custom'
+        ? Math.round(customAmount * 100) / 100
+        : Math.round(baseTotal * Number(selection) * 100) / 100;
+      tipView.querySelectorAll('[data-tip-choice]').forEach((choice) => {
+        const selected = choice.dataset.tipChoice === selection;
+        choice.style.borderColor = selected ? 'var(--interactive-default)' : '';
+        choice.style.backgroundColor = selected ? 'var(--interactive-subtle)' : '';
+        const amount = choice.querySelector('[data-tip-amount]');
+        amount.textContent = choice.dataset.tipChoice === 'custom' ? 'Enter' : formatMoney(Math.round(baseTotal * Number(choice.dataset.tipChoice) * 100) / 100);
+      });
+      customInput.closest('[data-custom-tip-input]').hidden = selection !== 'custom';
+      tipView.querySelector('[data-tip-total]').textContent = formatMoney(baseTotal + tipAmount);
+      tipView.querySelector('[data-tip-footer-total]').textContent = formatMoney(baseTotal + tipAmount);
     };
 
     const showToast = (screen, message) => {
@@ -554,6 +637,8 @@
       const menuView = screen.querySelector('[data-menu-view]');
       const orderView = screen.querySelector('[data-order-view]');
       const pickupView = screen.querySelector('[data-pickup-view]');
+      const tipView = screen.querySelector('[data-tip-view]');
+      let tipSelection = '0.22';
       screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
         refreshOrderView(screen, cartItems);
         menuView.hidden = true;
@@ -571,7 +656,35 @@
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
       screen.querySelector('[data-add-tip]').addEventListener('click', () => {
-        showToast(screen, 'Tip selection is next.');
+        refreshTipView(screen, cartItems, tipSelection);
+        pickupView.hidden = true;
+        tipView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-tip-back]').addEventListener('click', () => {
+        tipView.hidden = true;
+        pickupView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
+        showToast(screen, 'Payment is next.');
+      });
+      tipView.addEventListener('click', (event) => {
+        const choice = event.target.closest('[data-tip-choice]');
+        if (!choice) return;
+        tipSelection = choice.dataset.tipChoice;
+        refreshTipView(screen, cartItems, tipSelection);
+      });
+      tipView.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const choice = event.target.closest('[data-tip-choice]');
+        if (!choice) return;
+        event.preventDefault();
+        tipSelection = choice.dataset.tipChoice;
+        refreshTipView(screen, cartItems, tipSelection);
+      });
+      tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', () => {
+        if (tipSelection === 'custom') refreshTipView(screen, cartItems, tipSelection);
       });
 
       orderView.addEventListener('click', (event) => {
@@ -615,6 +728,7 @@
 
       updateCart(screen, cartItems);
       refreshOrderView(screen, cartItems);
+      refreshTipView(screen, cartItems, tipSelection);
       setupSelects(screen);
     };
 
