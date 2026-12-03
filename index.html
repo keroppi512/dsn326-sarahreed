@@ -25,10 +25,10 @@
     </div>
 
     <main>
-      <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu">
+      <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu" style="padding-bottom: calc(var(--button-height) + 3 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
-      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden>
+      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden style="padding-bottom: calc(var(--button-height) + 3 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
     </main>
@@ -211,7 +211,7 @@
       </nav>
       <section>${renderCategoryPanels()}</section>
 
-      <footer class="rail-card">
+      <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
         <div class="rail-card__body">
           <div class="rail-card__meta">
             <span><strong data-cart-count>2</strong> items</span>
