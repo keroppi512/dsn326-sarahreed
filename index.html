@@ -25,10 +25,10 @@
     </div>
 
     <main>
-      <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu" style="padding-bottom: calc(var(--button-height) + 3 * var(--space-inset-md));">
+      <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu" style="padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
-      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden style="padding-bottom: calc(var(--button-height) + 3 * var(--space-inset-md));">
+      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden style="padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
     </main>
@@ -89,8 +89,8 @@
     const renderCategoryPanels = () => Object.keys(categoryLabels).map((category, index) => `
       <div class="rail-tab-panel" id="menu-panel-${category}" role="tabpanel" aria-label="${categoryLabels[category]}"${index === 0 ? '' : ' hidden'}>
         <div class="rail-card__body">
-          <h2 class="type-heading">${categoryLabels[category]}</h2>
-          ${category === 'tacos' ? '<p class="type-body">Served on two corn tortillas unless you say otherwise.</p>' : '<p class="type-body">Made to order with fresh ingredients from La Brasa.</p>'}
+          <h2 class="type-heading" style="margin: 0;">${categoryLabels[category]}</h2>
+          ${category === 'tacos' ? '<p class="type-body" style="margin: 0;">Served on two corn tortillas unless you say otherwise.</p>' : '<p class="type-body" style="margin: 0;">Made to order with fresh ingredients from La Brasa.</p>'}
         </div>
         <div class="rail-card__body">${renderMenuCards(category)}</div>
       </div>
@@ -173,10 +173,10 @@
     `;
 
     const renderScreen = (density) => `
-      <header>
-        <p class="type-body">Pickup</p>
-        <h1 class="type-display">Taquería La Brasa</h1>
-        <p class="type-body">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+      <header class="rail-card__body">
+        <p class="type-body" style="margin: 0;">Pickup</p>
+        <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
+        <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
       </header>
 
       <section class="rail-card">
