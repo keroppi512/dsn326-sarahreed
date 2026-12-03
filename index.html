@@ -166,6 +166,59 @@
       </div>
     `;
 
+    const renderPickupView = (density) => `
+      <div data-pickup-view hidden>
+        <header class="rail-card__body">
+          <div class="rail-card__meta">
+            <button class="rail-button rail-button--tertiary" type="button" data-pickup-back>&larr; Back</button>
+            <span class="type-caption">Step 2</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand">2 of 5</span>
+          </div>
+          <h1 class="type-display" style="margin: 0;">Pickup time</h1>
+        </header>
+
+        <section class="rail-card__body">
+          <h2 class="type-display" style="margin: 0;">Pickup time</h2>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card__body">
+            <span class="rail-badge rail-badge--label rail-badge--brand">Ready in about 20 min</span>
+            <p class="type-body" style="margin: 0;">Based on this restaurant's usual prep time</p>
+          </div>
+        </section>
+
+        <section class="rail-card__body">
+          <p class="type-label" style="margin: 0;">When do you want it?</p>
+          <div class="rail-select rail-select--disabled">
+            <button class="rail-select__trigger" type="button" disabled aria-disabled="true">
+              <span class="rail-select__value">As soon as possible (20 min)</span>
+              <span class="rail-select__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+          </div>
+          <p class="type-body" style="margin: 0;">Choose a payment method to set a pickup time.</p>
+        </section>
+
+        <section class="rail-card__body">
+          <div class="rail-input">
+            <label class="rail-input__label" for="phone-${density}">Phone number</label>
+            <input class="rail-input__field" id="phone-${density}" type="tel" inputmode="tel" value="(408) 555-0148">
+            <span class="rail-input__helper">Give this number at the window. No account needed.</span>
+          </div>
+        </section>
+
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+          <div class="rail-card__body">
+            <div class="rail-card__meta">
+              <span class="type-body">Total</span>
+              <strong class="type-body" data-pickup-total>$10.61</strong>
+            </div>
+            <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-add-tip>Add a tip</button>
+          </div>
+        </footer>
+      </div>
+    `;
+
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
@@ -322,6 +375,7 @@
       </div>
 
       ${renderOrderView(density)}
+      ${renderPickupView(density)}
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
@@ -345,6 +399,11 @@
       orderView.querySelector('[data-order-service-fee]').textContent = formatMoney(totals.serviceFee);
       orderView.querySelector('[data-order-tax]').textContent = formatMoney(totals.tax);
       orderView.querySelector('[data-order-total]').textContent = formatMoney(totals.total);
+    };
+
+    const refreshPickupView = (screen, items) => {
+      const pickupView = screen.querySelector('[data-pickup-view]');
+      pickupView.querySelector('[data-pickup-total]').textContent = formatMoney(getOrderTotals(items).total);
     };
 
     const showToast = (screen, message) => {
@@ -498,6 +557,7 @@
 
       const menuView = screen.querySelector('[data-menu-view]');
       const orderView = screen.querySelector('[data-order-view]');
+      const pickupView = screen.querySelector('[data-pickup-view]');
       screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
         refreshOrderView(screen, cartItems);
         menuView.hidden = true;
@@ -509,6 +569,14 @@
         menuView.hidden = false;
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
+      screen.querySelector('[data-pickup-back]').addEventListener('click', () => {
+        pickupView.hidden = true;
+        orderView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-add-tip]').addEventListener('click', () => {
+        showToast(screen, 'Tip selection is next.');
+      });
 
       orderView.addEventListener('click', (event) => {
         const button = event.target.closest('button');
@@ -518,7 +586,10 @@
           return;
         }
         if (button.matches('[data-choose-pickup]')) {
-          showToast(screen, 'Pickup times are next.');
+          refreshPickupView(screen, cartItems);
+          orderView.hidden = true;
+          pickupView.hidden = false;
+          window.scrollTo({ top: 0, behavior: 'auto' });
           return;
         }
         const card = button.closest('[data-order-card]');

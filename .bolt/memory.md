@@ -4,7 +4,7 @@
 
 - "Heard" system — restaurant/hospitality order-flow product with Guest (customer, phone-oriented) and Line (kitchen/staff, desktop) modes.
 - Currently building the **Guest side only**; Line work is out of scope for now.
-- Flow built screen-by-screen across sequential chats; Screen 1 (menu/ordering) done. Order review screen now also done. More screens may follow.
+- Flow built screen-by-screen across sequential chats; Screen 1 (menu/ordering) and order review done. **Step 2: Pickup time screen** now also done. More screens may follow.
 
 ## Brand personality & voice
 
@@ -29,11 +29,16 @@
   - Step indicator, item cards, promo code area, subtotal, service fee, tax, total, pickup-time button.
   - Backed by a **shared real cart model** used by both menu and order view — cards reflect actual cart items, quantities, add-ons, and saved special instructions.
   - Stepper on each card increases/decreases quantity (removal at zero allowed); special-instructions field pre-populated from what the user entered during customization.
+- **Step 2: Pickup time screen** (reached via "Choose a pickup time" button):
+  - Contains readiness estimate, pickup-time selector, phone number field, current cart total, and "Add a tip" button.
+  - "Back" button returns to the order review screen.
+  - Cart total is **synchronized live** with the shared cart model — reflects changes made on the order review screen.
 - Preview/runtime: original Python-based launcher replaced with a Node-based built-in static server (no new packages); preview works, UI code untouched.
 
 ## Open questions & assumptions
 
 - Restaurant identity, real menu data source, and fee/price specifics (service fee, tax rates) are placeholders pending user input.
 - Promo code behavior (validation, discounts) not yet defined — UI area exists only.
-- Pickup-time button behavior/destination not yet specified.
+- Pickup-time selection behavior (confirming/advancing to next step) not yet specified — Step 2 ends at "Add a tip"; destination beyond that is undefined.
+- Tip flow, phone number validation, and readiness-estimate logic not yet specified.
 - Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work here.
