@@ -289,10 +289,10 @@
         </section>
 
         <section class="rail-card__body">
-          <div class="rail-input">
+          <div class="rail-input" data-phone-field>
             <label class="rail-input__label" for="phone-${density}">Phone number</label>
-            <input class="rail-input__field" id="phone-${density}" type="tel" inputmode="tel" placeholder="(302) 867-5309">
-            <span class="rail-input__helper">Give this number at the window. No account needed.</span>
+            <input class="rail-input__field" id="phone-${density}" type="tel" inputmode="tel" autocomplete="tel" placeholder="(302) 867-5309" aria-describedby="phone-helper-${density}" data-phone-input>
+            <span class="rail-input__helper" id="phone-helper-${density}" data-phone-helper>Give this number at the window. No account needed.</span>
           </div>
         </section>
 
@@ -753,6 +753,12 @@
       placeOrder.classList.toggle('rail-button--disabled', !paymentChoice);
     };
 
+    const isValidPhone = (value) => {
+      const digits = value.replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('1')) return /^[2-9]/.test(digits.slice(1));
+      return digits.length === 10 && /^[2-9]/.test(digits);
+    };
+
     const showToast = (screen, message) => {
       const region = screen.querySelector('[data-toast-region]');
       region.innerHTML = `
@@ -945,7 +951,27 @@
       screen.querySelector('[data-pickup-back]').addEventListener('click', () => {
         showFlowView(orderView);
       });
+      const phoneField = pickupView.querySelector('[data-phone-field]');
+      const phoneInput = phoneField.querySelector('[data-phone-input]');
+      const phoneHelper = phoneField.querySelector('[data-phone-helper]');
+      const setPhoneError = (message) => {
+        phoneField.classList.toggle('rail-input--error', Boolean(message));
+        phoneHelper.classList.toggle('rail-input__helper--error', Boolean(message));
+        phoneHelper.textContent = message || 'Give this number at the window. No account needed.';
+        phoneInput.setAttribute('aria-invalid', message ? 'true' : 'false');
+      };
+      phoneInput.addEventListener('input', () => {
+        if (phoneField.classList.contains('rail-input--error') && isValidPhone(phoneInput.value)) setPhoneError('');
+      });
       screen.querySelector('[data-add-tip]').addEventListener('click', () => {
+        if (!isValidPhone(phoneInput.value)) {
+          setPhoneError(phoneInput.value.trim()
+            ? 'That doesn\'t look like a valid phone number. Enter 10 digits, like (302) 867-5309.'
+            : 'A phone number is required so we can text your order updates.');
+          phoneInput.focus();
+          return;
+        }
+        setPhoneError('');
         refreshTipView(screen, cartItems, tipSelection);
         showFlowView(tipView);
       });
