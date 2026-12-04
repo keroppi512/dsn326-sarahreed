@@ -839,8 +839,8 @@
       });
     };
 
-    const setupScreen = (screen) => {
-      let cartItems = getInitialCartItems();
+    const setupScreen = (screen, shared) => {
+      const cartItems = shared.items;
       let currentItem = null;
 
       screen.querySelectorAll('[data-category-tab]').forEach((tab) => {
@@ -928,13 +928,16 @@
       const tipView = screen.querySelector('[data-tip-view]');
       const paymentView = screen.querySelector('[data-payment-view]');
       const confirmedView = screen.querySelector('[data-confirmed-view]');
-      const flowViews = [menuView, orderView, pickupView, tipView, paymentView, confirmedView];
+      const flowViews = [[menuView, 'menu'], [orderView, 'order'], [pickupView, 'pickup'], [tipView, 'tip'], [paymentView, 'payment'], [confirmedView, 'confirmed']];
       const showFlowView = (activeView) => {
-        flowViews.forEach((view) => { view.hidden = view !== activeView; });
+        flowViews.forEach(([view, key]) => {
+          view.hidden = view !== activeView;
+          if (view === activeView) shared.view = key;
+        });
         window.scrollTo({ top: 0, behavior: 'auto' });
       };
-      let tipSelection = '0.22';
-      let paymentChoice = null;
+      let tipSelection = shared.tipSelection;
+      let paymentChoice = shared.paymentChoice;
       screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
         goToOrder.addEventListener('click', () => {
           refreshOrderView(screen, cartItems);
@@ -957,6 +960,7 @@
         phoneInput.setAttribute('aria-invalid', message ? 'true' : 'false');
       };
       phoneInput.addEventListener('input', () => {
+        shared.phone = phoneInput.value;
         if (phoneField.classList.contains('rail-input--error') && isValidPhone(phoneInput.value)) setPhoneError('');
       });
       screen.querySelector('[data-add-tip]').addEventListener('click', () => {
@@ -988,8 +992,9 @@
         showFlowView(confirmedView);
       });
       confirmedView.querySelector('[data-start-new-order]').addEventListener('click', () => {
-        cartItems = [];
+        cartItems.length = 0;
         paymentChoice = null;
+        shared.paymentChoice = null;
         updateCart(screen, cartItems);
         refreshOrderView(screen, cartItems);
         refreshPickupView(screen, cartItems);
@@ -1002,6 +1007,7 @@
         const choice = event.target.closest('[data-payment-choice]');
         if (!choice) return;
         paymentChoice = choice.dataset.paymentChoice;
+        shared.paymentChoice = paymentChoice;
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
       });
       paymentView.addEventListener('keydown', (event) => {
@@ -1010,12 +1016,14 @@
         if (!choice) return;
         event.preventDefault();
         paymentChoice = choice.dataset.paymentChoice;
+        shared.paymentChoice = paymentChoice;
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
       });
       tipView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-tip-choice]');
         if (!choice) return;
         tipSelection = choice.dataset.tipChoice;
+        shared.tipSelection = tipSelection;
         refreshTipView(screen, cartItems, tipSelection);
       });
       tipView.addEventListener('keydown', (event) => {
@@ -1024,6 +1032,7 @@
         if (!choice) return;
         event.preventDefault();
         tipSelection = choice.dataset.tipChoice;
+        shared.tipSelection = tipSelection;
         refreshTipView(screen, cartItems, tipSelection);
       });
       tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', () => {
@@ -1072,18 +1081,37 @@
       refreshTipView(screen, cartItems, tipSelection);
       refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
       setupSelects(screen);
+
+      const flowViewByKey = { menu: menuView, order: orderView, pickup: pickupView, tip: tipView, payment: paymentView, confirmed: confirmedView };
+      return {
+        sync: () => {
+          updateCart(screen, cartItems);
+          refreshOrderView(screen, cartItems);
+          refreshPickupView(screen, cartItems);
+          refreshTipView(screen, cartItems, tipSelection);
+          refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+          phoneInput.value = shared.phone;
+          showFlowView(flowViewByKey[shared.view] || menuView);
+        }
+      };
     };
 
-    document.querySelectorAll('[data-screen]').forEach(setupScreen);
+    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '' };
+    const guestScreens = [...document.querySelectorAll('[data-screen]')].map((screen) => ({
+      density: screen.dataset.screen,
+      api: setupScreen(screen, shared)
+    }));
 
     const DENSITY_BREAKPOINT = 768;
-    const showDensity = (density) => {
+    let activeDensity = null;
+    const applyWindowDensity = () => {
+      const density = window.innerWidth >= DENSITY_BREAKPOINT ? 'compact' : 'comfortable';
+      if (density === activeDensity) return;
+      activeDensity = density;
       document.querySelectorAll('[data-screen]').forEach((screen) => {
         screen.hidden = screen.dataset.screen !== density;
       });
-    };
-    const applyWindowDensity = () => {
-      showDensity(window.innerWidth >= DENSITY_BREAKPOINT ? 'compact' : 'comfortable');
+      guestScreens.find((entry) => entry.density === density).api.sync();
     };
     window.addEventListener('resize', applyWindowDensity);
     applyWindowDensity();
