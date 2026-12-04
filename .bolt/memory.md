@@ -17,22 +17,23 @@
 - **Density tiers**: comfortable (phone) and compact — both must exist side by side; all new screens must work in both densities.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
-- **Header convention**: one top header per step screen — no duplicated heading in the content area (e.g. compact menu has no duplicate "Menu" heading).
-- **Compact (tablet/laptop) menu header layout** (per reference screenshots): restaurant details left-aligned; **cart action in the upper-right corner with a live item-count badge**; **category tabs on the right side beneath the cart button**, full right-side width, interactive buttons. Saves vertical space for menu items. Functions unchanged.
-- **Compact tabs sizing preference**: tabs area should be expanded both vertically and horizontally so **no scrollbars are visible** — tabs wrap instead of scrolling horizontally; user dislikes visible overflow on category navigation.
-- **Item card price alignment**: prices right-aligned on the far edge of item cards, sharing a top line with whatever leads the card — the "Popular" tag when present (name below), otherwise the item name itself. Applies to menu and order review; both densities.
-- **Payment options as buttons** (user preference): payment methods rendered as real Rail buttons with shared button typography; selection state via primary brand fill; details (e.g. "Fastest", "Saved on this phone") folded into button labels. "Place order" enables only after a method is selected.
+- **Header convention**: one top header per step screen — no duplicated heading in the content area.
+- **Compact (tablet/laptop) menu header layout**: restaurant details left-aligned; cart action upper-right with live item-count badge; category tabs right side beneath the cart button, full right-side width, interactive, wrapping (no visible scrollbars/overflow) — user dislikes visible overflow on category navigation.
+- **Item card price alignment**: prices right-aligned on the far edge of item cards, sharing a top line with the "Popular" tag when present (name below), otherwise the item name. Applies to menu and order review; both densities.
+- **Payment options as buttons**: real Rail buttons with shared typography; selection state via primary brand fill; details folded into labels. "Place order" enables only after a method is selected.
+- **Non-interactive affordance rule**: order-progress tabs (Review Cart, Pickup Time, Add Tip, Payment) must not read as buttons — hover state disabled, neutral arrow cursor, active step keeps bold underline; they function as a status indicator. Menu category tabs and real buttons keep normal hover/click behavior.
 
 ## Decisions, constraints & rationale
 
-- Screen 1 (menu): restaurant header, reorder card, scrollable menu cards with category tabs, customization Dialog, sticky footer cart bar, Toast on add, density switcher. Compact layout replaces sticky footer cart bar with the top-right cart button + count badge.
-- **Drink size pattern**: sizeable drinks (Horchata, Agua Fresca) share the same size option set — 16 oz / 24 oz (+$1.25) — driven dynamically from each item's own base price rather than duplicated per-item config.
-- **Order review**: step indicator, item cards, promo area, subtotal/fees/tax/total, pickup-time button. Backed by a **shared real cart model**; steppers adjust quantity (removal at zero), special instructions pre-populated from customization. Cart count badge reflects this shared model.
-- **Pickup time screen**: readiness estimate, pickup-time selector, phone number field, live-synced cart total, "Add a tip" button, back navigation.
-- **Tip screen**: selectable tip amounts, custom tip entry, "No tip" option, live total updates.
+- Screen 1 (menu): restaurant header, reorder card, scrollable menu cards with category tabs, customization Dialog, sticky footer cart bar, Toast on add, density switcher. Compact replaces sticky footer with the top-right cart button + count badge.
+- **Drink size pattern**: sizeable drinks (Horchata, Agua Fresca) share one size set — 16 oz / 24 oz (+$1.25) — driven dynamically from each item's base price.
+- **Order review**: step indicator, item cards, promo area, subtotal/fees/tax/total, pickup-time button. Backed by a **shared real cart model**; steppers adjust quantity (removal at zero), special instructions pre-populated; cart badge reflects the shared model.
+- **Pickup time screen**: readiness estimate, pickup-time selector, phone number field, live cart total, "Add a tip" button, back navigation.
+- **Tip screen**: selectable amounts, custom entry, "No tip" option, live total updates.
 - **Payment screen**: Apple Pay, Visa ending 4471, new credit/debit card, cash at pickup.
-- **Confirmation screen**: order placed state, freshly generated confirmation number (e.g. "LB-482913"), total paid, note about a text confirmation. **"Start a new order"** empties the cart, resets payment choice, and returns to the menu.
-- **Compact tabs fix**: replaced the auto-sized right column / horizontal-overflow tabs with a wider two-column header balance, full-width tabs, and wrapping behavior so the navigation grows in both directions instead of scrolling.
+- **Confirmation screen**: freshly generated confirmation number (e.g. "LB-482913"), total paid, text-confirmation note. **"Start a new order"** empties the cart, resets payment choice, returns to menu.
+- **Compact tabs fix**: wider two-column header balance, full-width wrapping tabs instead of auto-sized column / horizontal overflow.
+- **Progress-tab hover removal**: scoped no-hover treatment to non-clickable progress tab spans only, to prevent customers assuming they can tap to progress.
 - Preview/runtime: Node-based built-in static server (no new packages); preview works, UI code untouched.
 
 ## Open questions & assumptions
@@ -40,6 +41,6 @@
 - Restaurant identity, real menu data source, and fee/price specifics (service fee, tax rates) are placeholders pending user input.
 - Promo code behavior (validation, discounts) not yet defined — UI area exists only.
 - Pickup-time confirmation, phone number validation, and readiness-estimate logic not yet specified.
-- Payment methods (Visa 4471, Apple Pay) are placeholder data; confirmation number and "text confirmation" are placeholder behavior, not wired to a real backend.
-- Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work here.
-- Unclear whether the compact menu should keep a sticky footer cart bar alongside the new top-right cart button, or whether the top-right button fully replaces it in both densities.
+- Payment methods (Visa 4471, Apple Pay) are placeholder data; confirmation number and "text confirmation" not wired to a real backend.
+- Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work.
+- Unclear whether compact menu should keep a sticky footer cart bar alongside the top-right cart button, or whether the button fully replaces it in both densities.
