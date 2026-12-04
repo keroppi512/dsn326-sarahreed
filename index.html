@@ -382,11 +382,18 @@
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
+          ${item.popular ? `
           <div class="rail-card__meta">
-            ${item.popular ? '<span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>' : '<span></span>'}
+            <span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>
             <span class="type-mono" style="margin-left: auto;">${formatMoney(item.price)}</span>
           </div>
           <h3 class="rail-card__title">${item.name}</h3>
+          ` : `
+          <div class="rail-card__meta" style="display: flex; align-items: center; justify-content: space-between;">
+            <h3 class="rail-card__title" style="margin: 0;">${item.name}</h3>
+            <span class="type-mono">${formatMoney(item.price)}</span>
+          </div>
+          `}
           <p class="rail-card__description">${item.description}</p>
         </div>
       </article>

@@ -18,7 +18,7 @@
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
 - **Header convention**: one top header per step screen — no duplicated heading in the content area.
-- **Item card layout**: prices right-aligned on the far edge of item cards (menu and order review), directly across from the item name.
+- **Item card price alignment**: prices right-aligned on the far edge of item cards, sharing a top line with whatever leads the card — the "Popular" tag when present (name below), otherwise the item name itself. Applies to menu and order review; both densities.
 - **Payment options as buttons** (user preference): payment methods rendered as real Rail buttons with shared button typography; selection state via primary brand fill; details (e.g. "Fastest", "Saved on this phone") folded into button labels. "Place order" enables only after a method is selected.
 
 ## Decisions, constraints & rationale
