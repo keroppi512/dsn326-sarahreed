@@ -277,6 +277,80 @@
       `;
     };
 
+    const renderPaymentView = (density) => `
+      <div data-payment-view hidden>
+        <header class="rail-card__body">
+          <div class="rail-card__meta">
+            <button class="rail-button rail-button--tertiary" type="button" data-payment-back>&larr; Back</button>
+            <span class="type-caption">Step 4</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand">4 of 5</span>
+          </div>
+          <h1 class="type-display" style="margin: 0;">Payment</h1>
+        </header>
+
+        <section class="rail-card__body">
+          <p class="type-label" style="margin: 0;">Pay with</p>
+          <div role="list" aria-label="Payment methods">
+            <div class="rail-list-row" role="button" tabindex="0" aria-pressed="false" data-payment-choice="apple-pay">
+              <div class="rail-list-row__leading" aria-hidden="true">A</div>
+              <div class="rail-list-row__content">
+                <span class="rail-list-row__primary">Apple Pay</span>
+                <span class="rail-list-row__secondary">Fastest</span>
+              </div>
+            </div>
+            <div class="rail-list-row" role="button" tabindex="0" aria-pressed="false" data-payment-choice="saved-card">
+              <div class="rail-list-row__leading" aria-hidden="true">V</div>
+              <div class="rail-list-row__content">
+                <span class="rail-list-row__primary">Visa ending 4471</span>
+                <span class="rail-list-row__secondary">Saved on this phone</span>
+              </div>
+            </div>
+            <div class="rail-list-row" role="button" tabindex="0" aria-pressed="false" data-payment-choice="new-card">
+              <div class="rail-list-row__leading" aria-hidden="true">+</div>
+              <div class="rail-list-row__content">
+                <span class="rail-list-row__primary">New credit or debit card</span>
+              </div>
+            </div>
+            <div class="rail-list-row" role="button" tabindex="0" aria-pressed="false" data-payment-choice="cash">
+              <div class="rail-list-row__leading" aria-hidden="true">$</div>
+              <div class="rail-list-row__content">
+                <span class="rail-list-row__primary">Cash at pickup</span>
+                <span class="rail-list-row__secondary">Pay at the window</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card__body">
+            <div class="rail-card__meta"><span>Subtotal</span><span data-payment-subtotal>$8.75</span></div>
+            <div class="rail-card__meta"><span>Service fee (12%)</span><span data-payment-service-fee>$1.05</span></div>
+            <div class="rail-card__meta"><span>Sales tax</span><span data-payment-tax>$0.81</span></div>
+            <div class="rail-card__meta"><span>Tip</span><span data-payment-tip>$2.33</span></div>
+            <div class="rail-card__meta"><strong>Total</strong><strong data-payment-total>$12.94</strong></div>
+          </div>
+        </section>
+
+        <section class="rail-card__body">
+          <label class="rail-checkbox">
+            <input class="rail-checkbox__input" type="checkbox" data-napkins>
+            <span class="rail-checkbox__box" aria-hidden="true"></span>
+            <span class="rail-checkbox__label">Include napkins and utensils</span>
+          </label>
+        </section>
+
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+          <div class="rail-card__body">
+            <div class="rail-card__meta">
+              <span class="type-body">Total</span>
+              <strong class="type-body" data-payment-footer-total>$12.94</strong>
+            </div>
+            <button class="rail-button rail-button--primary rail-button--full-width rail-button--disabled" type="button" disabled data-place-order>Place order</button>
+          </div>
+        </footer>
+      </div>
+    `;
+
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
@@ -435,6 +509,7 @@
       ${renderOrderView(density)}
       ${renderPickupView(density)}
       ${renderTipView(density)}
+      ${renderPaymentView(density)}
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
@@ -465,14 +540,18 @@
       pickupView.querySelector('[data-pickup-total]').textContent = formatMoney(getOrderTotals(items).total);
     };
 
+    const getTipAmount = (screen, items, selection) => {
+      const baseTotal = getOrderTotals(items).total;
+      const customInput = screen.querySelector('[data-custom-tip-input] input');
+      if (selection === 'custom') return Math.round(Number(customInput.value || 0) * 100) / 100;
+      return Math.round(baseTotal * Number(selection) * 100) / 100;
+    };
+
     const refreshTipView = (screen, items, selection) => {
       const tipView = screen.querySelector('[data-tip-view]');
       const baseTotal = getOrderTotals(items).total;
       const customInput = tipView.querySelector('[data-custom-tip-input] input');
-      const customAmount = Number(customInput.value || 0);
-      const tipAmount = selection === 'custom'
-        ? Math.round(customAmount * 100) / 100
-        : Math.round(baseTotal * Number(selection) * 100) / 100;
+      const tipAmount = getTipAmount(screen, items, selection);
       tipView.querySelectorAll('[data-tip-choice]').forEach((choice) => {
         const selected = choice.dataset.tipChoice === selection;
         choice.style.borderColor = selected ? 'var(--interactive-default)' : '';
@@ -483,6 +562,26 @@
       customInput.closest('[data-custom-tip-input]').hidden = selection !== 'custom';
       tipView.querySelector('[data-tip-total]').textContent = formatMoney(baseTotal + tipAmount);
       tipView.querySelector('[data-tip-footer-total]').textContent = formatMoney(baseTotal + tipAmount);
+    };
+
+    const refreshPaymentView = (screen, items, selection, paymentChoice) => {
+      const paymentView = screen.querySelector('[data-payment-view]');
+      const totals = getOrderTotals(items);
+      const tipAmount = getTipAmount(screen, items, selection);
+      paymentView.querySelector('[data-payment-subtotal]').textContent = formatMoney(totals.subtotal);
+      paymentView.querySelector('[data-payment-service-fee]').textContent = formatMoney(totals.serviceFee);
+      paymentView.querySelector('[data-payment-tax]').textContent = formatMoney(totals.tax);
+      paymentView.querySelector('[data-payment-tip]').textContent = formatMoney(tipAmount);
+      paymentView.querySelector('[data-payment-total]').textContent = formatMoney(totals.total + tipAmount);
+      paymentView.querySelector('[data-payment-footer-total]').textContent = formatMoney(totals.total + tipAmount);
+      paymentView.querySelectorAll('[data-payment-choice]').forEach((choice) => {
+        const selected = choice.dataset.paymentChoice === paymentChoice;
+        choice.classList.toggle('rail-list-row--selected', selected);
+        choice.setAttribute('aria-pressed', String(selected));
+      });
+      const placeOrder = paymentView.querySelector('[data-place-order]');
+      placeOrder.disabled = !paymentChoice;
+      placeOrder.classList.toggle('rail-button--disabled', !paymentChoice);
     };
 
     const showToast = (screen, message) => {
@@ -638,7 +737,9 @@
       const orderView = screen.querySelector('[data-order-view]');
       const pickupView = screen.querySelector('[data-pickup-view]');
       const tipView = screen.querySelector('[data-tip-view]');
+      const paymentView = screen.querySelector('[data-payment-view]');
       let tipSelection = '0.22';
+      let paymentChoice = null;
       screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
         refreshOrderView(screen, cartItems);
         menuView.hidden = true;
@@ -667,7 +768,32 @@
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
       screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
-        showToast(screen, 'Payment is next.');
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        tipView.hidden = true;
+        paymentView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-payment-back]').addEventListener('click', () => {
+        paymentView.hidden = true;
+        tipView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      screen.querySelector('[data-place-order]').addEventListener('click', () => {
+        if (paymentChoice) showToast(screen, 'Your order has been placed.');
+      });
+      paymentView.addEventListener('click', (event) => {
+        const choice = event.target.closest('[data-payment-choice]');
+        if (!choice) return;
+        paymentChoice = choice.dataset.paymentChoice;
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+      });
+      paymentView.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const choice = event.target.closest('[data-payment-choice]');
+        if (!choice) return;
+        event.preventDefault();
+        paymentChoice = choice.dataset.paymentChoice;
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
       });
       tipView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-tip-choice]');
@@ -729,6 +855,7 @@
       updateCart(screen, cartItems);
       refreshOrderView(screen, cartItems);
       refreshTipView(screen, cartItems, tipSelection);
+      refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
       setupSelects(screen);
     };
 
