@@ -82,6 +82,29 @@
       top: calc(var(--space-inset-sm) * -1);
       right: calc(var(--space-inset-sm) * -1);
     }
+
+    .guest-settings-button {
+      position: fixed;
+      z-index: 30;
+      width: var(--icon-size-lg);
+      height: var(--icon-size-lg);
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: var(--icon-size-lg);
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .guest-settings-button--comfortable { top: var(--space-inset-sm); right: var(--space-inset-sm); }
+    .guest-settings-button--compact { bottom: var(--space-inset-sm); left: var(--space-inset-sm); }
+
+    .guest-fee-disclosure--disabled,
+    .guest-fee-row--disabled {
+      color: var(--text-disabled);
+    }
   </style>
 </head>
 <body>
@@ -160,9 +183,9 @@
       </header>
     `;
 
-    const getOrderTotals = (items) => {
+    const getOrderTotals = (items, feeRate) => {
       const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      const serviceFee = Math.round(subtotal * 0.12 * 100) / 100;
+      const serviceFee = feeRate > 0 ? Math.round(subtotal * feeRate * 100) / 100 : 0;
       const tax = Math.round(subtotal * 0.0925 * 100) / 100;
       return {
         subtotal,
@@ -172,6 +195,12 @@
         count: items.reduce((sum, item) => sum + item.quantity, 0)
       };
     };
+
+    const renderFeeRow = (items, feeRate, amountSelector) => `
+      <div class="rail-card__meta${feeRate > 0 ? '' : ' guest-fee-row--disabled'}">
+        <span data-fee-label>Service fee (${Math.round(feeRate * 100)}%)</span>
+        <span class="type-mono" ${amountSelector}>${feeRate > 0 ? formatMoney(getOrderTotals(items, feeRate).serviceFee) : '$-.--'}</span>
+      </div>`;
 
     const escapeHtml = (value) => String(value)
       .replaceAll('&', '&amp;')
@@ -203,7 +232,7 @@
       </article>
     `).join('');
 
-    const renderOrderView = (density) => `
+    const renderOrderView = (density, items, feeRate) => `
       <div data-order-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
         ${density === 'compact' ? renderCompactStepHeader(1, 'Your Order', 'data-order-back', 'Review Cart') : `
         <header class="rail-card__body">
@@ -236,7 +265,7 @@
         <section class="rail-card"${density === 'compact' ? ' style="grid-column: 2;"' : ''}>
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-order-subtotal>$8.75</span></div>
-            <div class="rail-card__meta"><span>Service Fee (12%)</span><span class="type-mono" data-order-service-fee>$1.05</span></div>
+            ${renderFeeRow(items, feeRate, 'data-order-service-fee')}
             <div class="rail-card__meta"><span>Tax</span><span class="type-mono" data-order-tax>$0.81</span></div>
           </div>
         </section>
@@ -366,7 +395,7 @@
       `;
     };
 
-    const renderPaymentView = (density) => `
+    const renderPaymentView = (density, items, feeRate) => `
       <div data-payment-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
         ${density === 'compact' ? renderCompactStepHeader(4, 'Payment', 'data-payment-back', 'Payment') : `
         <header class="rail-card__body">
@@ -403,7 +432,7 @@
         <section class="rail-card">
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-payment-subtotal>$8.75</span></div>
-            <div class="rail-card__meta"><span>Service fee (12%)</span><span class="type-mono" data-payment-service-fee>$1.05</span></div>
+            ${renderFeeRow(items, feeRate, 'data-payment-service-fee')}
             <div class="rail-card__meta"><span>Sales tax</span><span class="type-mono" data-payment-tax>$0.81</span></div>
             <div class="rail-card__meta"><span>Tip</span><span class="type-mono" data-payment-tip>$2.33</span></div>
             <div class="rail-card__meta"><strong>Total</strong><strong class="type-mono" data-payment-total>$12.94</strong></div>
@@ -590,7 +619,7 @@
       </dialog>
     `;
 
-    const renderScreen = (density) => `
+    const renderScreen = (density, items, feeRate) => `
       <div data-menu-view>
       ${density === 'compact' ? `
       <header class="rail-card__body guest-compact-menu-header">
@@ -652,28 +681,51 @@
             <span><strong data-cart-count>2</strong> items</span>
             <strong class="type-mono" data-cart-total>$10.61</strong>
           </div>
-          <p class="type-caption">*Includes a 12% restaurant service fee</p>
+          <p class="type-caption" data-fee-disclosure>*Includes a 12% restaurant service fee</p>
           <button class="rail-button rail-button--primary rail-button--full-width rail-button--disabled" type="button" disabled data-go-to-order>Go to your order</button>
         </div>
       </footer>
       `}
       </div>
 
-      ${renderOrderView(density)}
+      ${renderOrderView(density, items, feeRate)}
       ${renderPickupView(density)}
       ${renderTipView(density)}
-      ${renderPaymentView(density)}
+      ${renderPaymentView(density, items, feeRate)}
       ${renderConfirmedView(density)}
+      <button class="guest-settings-button guest-settings-button--${density}" type="button" aria-label="Service fee settings" data-fee-settings-button>&#9881;</button>
+      <div class="rail-dialog-backdrop" data-fee-backdrop hidden></div>
+      <dialog class="rail-dialog" data-fee-dialog aria-labelledby="fee-dialog-title-${density}">
+        <div class="rail-dialog__header">
+          <h2 class="rail-dialog__title" id="fee-dialog-title-${density}">Service fee</h2>
+          <button class="rail-dialog__close" type="button" aria-label="Close service fee settings" data-fee-dialog-close>&times;</button>
+        </div>
+        <div class="rail-dialog__body">
+          <div class="rail-input">
+            <label class="rail-input__label" for="fee-rate-${density}">Fee percentage</label>
+            <input class="rail-input__field" id="fee-rate-${density}" type="number" inputmode="numeric" min="0" max="100" step="1" value="${Math.round(feeRate * 100)}" data-fee-rate-input>
+            <span class="rail-input__helper">Whole numbers from 0 to 100.</span>
+          </div>
+        </div>
+        <div class="rail-dialog__footer">
+          <button class="rail-dialog__btn rail-dialog__btn--secondary" type="button" data-fee-cancel>Cancel</button>
+          <button class="rail-dialog__btn rail-dialog__btn--primary" type="button" data-fee-save>Save</button>
+        </div>
+      </dialog>
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
 
+    let syncAllScreens = null;
+
+    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '', feeRate: 0.12 };
+
     document.querySelectorAll('[data-screen]').forEach((screen) => {
-      screen.innerHTML = renderScreen(screen.dataset.screen);
+      screen.innerHTML = renderScreen(screen.dataset.screen, shared.items, shared.feeRate);
     });
 
-    const updateCart = (screen, items) => {
-      const totals = getOrderTotals(items);
+    const updateCart = (screen, items, feeRate) => {
+      const totals = getOrderTotals(items, feeRate);
       screen.querySelectorAll('[data-cart-count]').forEach((count) => {
         count.textContent = String(totals.count);
         if (count.hasAttribute('aria-label')) {
@@ -681,40 +733,47 @@
         }
       });
       screen.querySelectorAll('[data-cart-total]').forEach((total) => { total.textContent = formatMoney(totals.total); });
+      screen.querySelectorAll('[data-fee-disclosure]').forEach((disclosure) => {
+        disclosure.hidden = feeRate <= 0;
+        if (feeRate > 0) disclosure.textContent = `*Includes a ${Math.round(feeRate * 100)}% restaurant service fee`;
+      });
       screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
         goToOrder.disabled = totals.count === 0;
         goToOrder.classList.toggle('rail-button--disabled', totals.count === 0);
       });
     };
 
-    const refreshOrderView = (screen, items) => {
+    const refreshOrderView = (screen, items, feeRate) => {
       const orderView = screen.querySelector('[data-order-view]');
-      const totals = getOrderTotals(items);
+      const totals = getOrderTotals(items, feeRate);
       orderView.querySelector('[data-order-items]').innerHTML = renderOrderItems(items, screen.dataset.screen);
       orderView.querySelector('[data-order-count]').textContent = String(totals.count);
       orderView.querySelector('[data-order-subtotal]').textContent = formatMoney(totals.subtotal);
-      orderView.querySelector('[data-order-service-fee]').textContent = formatMoney(totals.serviceFee);
+      const feeRow = orderView.querySelector('[data-order-service-fee]').closest('.rail-card__meta');
+      feeRow.classList.toggle('guest-fee-row--disabled', feeRate <= 0);
+      feeRow.querySelector('[data-fee-label]').textContent = `Service fee (${Math.round(feeRate * 100)}%)`;
+      orderView.querySelector('[data-order-service-fee]').textContent = feeRate > 0 ? formatMoney(totals.serviceFee) : '$-.--';
       orderView.querySelector('[data-order-tax]').textContent = formatMoney(totals.tax);
       orderView.querySelector('[data-order-total]').textContent = formatMoney(totals.total);
     };
 
-    const refreshPickupView = (screen, items) => {
+    const refreshPickupView = (screen, items, feeRate) => {
       const pickupView = screen.querySelector('[data-pickup-view]');
-      pickupView.querySelector('[data-pickup-total]').textContent = formatMoney(getOrderTotals(items).total);
+      pickupView.querySelector('[data-pickup-total]').textContent = formatMoney(getOrderTotals(items, feeRate).total);
     };
 
-    const getTipAmount = (screen, items, selection) => {
-      const baseTotal = getOrderTotals(items).total;
+    const getTipAmount = (screen, items, selection, feeRate) => {
+      const baseTotal = getOrderTotals(items, feeRate).total;
       const customInput = screen.querySelector('[data-custom-tip-input] input');
       if (selection === 'custom') return Math.round(Number(customInput.value || 0) * 100) / 100;
       return Math.round(baseTotal * Number(selection) * 100) / 100;
     };
 
-    const refreshTipView = (screen, items, selection) => {
+    const refreshTipView = (screen, items, selection, feeRate) => {
       const tipView = screen.querySelector('[data-tip-view]');
-      const baseTotal = getOrderTotals(items).total;
+      const baseTotal = getOrderTotals(items, feeRate).total;
       const customInput = tipView.querySelector('[data-custom-tip-input] input');
-      const tipAmount = getTipAmount(screen, items, selection);
+      const tipAmount = getTipAmount(screen, items, selection, feeRate);
       tipView.querySelectorAll('[data-tip-choice]').forEach((choice) => {
         const selected = choice.dataset.tipChoice === selection;
         choice.style.borderColor = selected ? 'var(--interactive-default)' : '';
@@ -727,12 +786,15 @@
       tipView.querySelector('[data-tip-footer-total]').textContent = formatMoney(baseTotal + tipAmount);
     };
 
-    const refreshPaymentView = (screen, items, selection, paymentChoice) => {
+    const refreshPaymentView = (screen, items, selection, paymentChoice, feeRate) => {
       const paymentView = screen.querySelector('[data-payment-view]');
-      const totals = getOrderTotals(items);
-      const tipAmount = getTipAmount(screen, items, selection);
+      const totals = getOrderTotals(items, feeRate);
+      const tipAmount = getTipAmount(screen, items, selection, feeRate);
       paymentView.querySelector('[data-payment-subtotal]').textContent = formatMoney(totals.subtotal);
-      paymentView.querySelector('[data-payment-service-fee]').textContent = formatMoney(totals.serviceFee);
+      const feeRow = paymentView.querySelector('[data-payment-service-fee]').closest('.rail-card__meta');
+      feeRow.classList.toggle('guest-fee-row--disabled', feeRate <= 0);
+      feeRow.querySelector('[data-fee-label]').textContent = `Service fee (${Math.round(feeRate * 100)}%)`;
+      paymentView.querySelector('[data-payment-service-fee]').textContent = feeRate > 0 ? formatMoney(totals.serviceFee) : '$-.--';
       paymentView.querySelector('[data-payment-tax]').textContent = formatMoney(totals.tax);
       paymentView.querySelector('[data-payment-tip]').textContent = formatMoney(tipAmount);
       paymentView.querySelector('[data-payment-total]').textContent = formatMoney(totals.total + tipAmount);
@@ -904,8 +966,8 @@
         } else {
           cartItems.push({ ...currentItem, price: basePrice + addOnTotal, name, quantity, specialInstructions: textarea.value.trim() });
         }
-        updateCart(screen, cartItems);
-        refreshOrderView(screen, cartItems);
+        updateCart(screen, cartItems, shared.feeRate);
+        refreshOrderView(screen, cartItems, shared.feeRate);
         closeDialog(screen);
         showToast(screen, `${quantity} ${currentItem.name}${quantity === 1 ? '' : 's'} added to your order.`);
       };
@@ -917,8 +979,8 @@
       screen.querySelector('[data-reorder]').addEventListener('click', () => {
         const reorderCounts = { 'al-pastor': 2, 'chips-guacamole': 1, horchata: 1 };
         cartItems.push(...Object.entries(reorderCounts).map(([id, quantity]) => ({ ...getMenuItem(id), quantity, specialInstructions: '' })));
-        updateCart(screen, cartItems);
-        refreshOrderView(screen, cartItems);
+        updateCart(screen, cartItems, shared.feeRate);
+        refreshOrderView(screen, cartItems, shared.feeRate);
         showToast(screen, 'Your last order was added to the cart.');
       });
 
@@ -940,7 +1002,7 @@
       let paymentChoice = shared.paymentChoice;
       screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
         goToOrder.addEventListener('click', () => {
-          refreshOrderView(screen, cartItems);
+          refreshOrderView(screen, cartItems, shared.feeRate);
           showFlowView(orderView);
         });
       });
@@ -972,14 +1034,14 @@
           return;
         }
         setPhoneError('');
-        refreshTipView(screen, cartItems, tipSelection);
+        refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
         showFlowView(tipView);
       });
       screen.querySelector('[data-tip-back]').addEventListener('click', () => {
         showFlowView(pickupView);
       });
       screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
-        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
         showFlowView(paymentView);
       });
       screen.querySelector('[data-payment-back]').addEventListener('click', () => {
@@ -995,11 +1057,11 @@
         cartItems.length = 0;
         paymentChoice = null;
         shared.paymentChoice = null;
-        updateCart(screen, cartItems);
-        refreshOrderView(screen, cartItems);
-        refreshPickupView(screen, cartItems);
-        refreshTipView(screen, cartItems, tipSelection);
-        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        updateCart(screen, cartItems, shared.feeRate);
+        refreshOrderView(screen, cartItems, shared.feeRate);
+        refreshPickupView(screen, cartItems, shared.feeRate);
+        refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
         showFlowView(menuView);
         showToast(screen, 'Cart emptied. Ready for a new order.');
       });
@@ -1008,7 +1070,7 @@
         if (!choice) return;
         paymentChoice = choice.dataset.paymentChoice;
         shared.paymentChoice = paymentChoice;
-        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
       });
       paymentView.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -1017,14 +1079,14 @@
         event.preventDefault();
         paymentChoice = choice.dataset.paymentChoice;
         shared.paymentChoice = paymentChoice;
-        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
       });
       tipView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-tip-choice]');
         if (!choice) return;
         tipSelection = choice.dataset.tipChoice;
         shared.tipSelection = tipSelection;
-        refreshTipView(screen, cartItems, tipSelection);
+        refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
       });
       tipView.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -1033,10 +1095,10 @@
         event.preventDefault();
         tipSelection = choice.dataset.tipChoice;
         shared.tipSelection = tipSelection;
-        refreshTipView(screen, cartItems, tipSelection);
+        refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
       });
       tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', () => {
-        if (tipSelection === 'custom') refreshTipView(screen, cartItems, tipSelection);
+        if (tipSelection === 'custom') refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
       });
 
       orderView.addEventListener('click', (event) => {
@@ -1047,7 +1109,7 @@
           return;
         }
         if (button.matches('[data-choose-pickup]')) {
-          refreshPickupView(screen, cartItems);
+          refreshPickupView(screen, cartItems, shared.feeRate);
           showFlowView(pickupView);
           return;
         }
@@ -1064,8 +1126,8 @@
         } else {
           return;
         }
-        updateCart(screen, cartItems);
-        refreshOrderView(screen, cartItems);
+        updateCart(screen, cartItems, shared.feeRate);
+        refreshOrderView(screen, cartItems, shared.feeRate);
       });
       orderView.addEventListener('input', (event) => {
         if (!event.target.matches('[data-order-instructions]')) return;
@@ -1076,31 +1138,67 @@
         if (event.key === 'Escape') closeDialog(screen);
       });
 
-      updateCart(screen, cartItems);
-      refreshOrderView(screen, cartItems);
-      refreshTipView(screen, cartItems, tipSelection);
-      refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+      const feeDialog = screen.querySelector('[data-fee-dialog]');
+      const feeBackdrop = screen.querySelector('[data-fee-backdrop]');
+      const feeInput = feeDialog.querySelector('[data-fee-rate-input]');
+      const feeHelper = feeDialog.querySelector('.rail-input__helper');
+      const closeFeeDialog = () => {
+        feeDialog.removeAttribute('open');
+        feeBackdrop.hidden = true;
+      };
+      screen.querySelector('[data-fee-settings-button]').addEventListener('click', () => {
+        feeInput.value = String(Math.round(shared.feeRate * 100));
+        feeInput.closest('.rail-input').classList.remove('rail-input--error');
+        feeHelper.classList.remove('rail-input__helper--error');
+        feeHelper.textContent = 'Whole numbers from 0 to 100.';
+        feeBackdrop.hidden = false;
+        feeDialog.setAttribute('open', '');
+        feeInput.focus();
+      });
+      screen.querySelector('[data-fee-dialog-close]').addEventListener('click', closeFeeDialog);
+      screen.querySelector('[data-fee-cancel]').addEventListener('click', closeFeeDialog);
+      feeBackdrop.addEventListener('click', closeFeeDialog);
+      feeDialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeFeeDialog();
+      });
+      screen.querySelector('[data-fee-save]').addEventListener('click', () => {
+        const percent = Number(feeInput.value);
+        if (feeInput.value.trim() === '' || !Number.isFinite(percent) || percent < 0 || percent > 100) {
+          feeInput.closest('.rail-input').classList.add('rail-input--error');
+          feeHelper.classList.add('rail-input__helper--error');
+          feeHelper.textContent = 'Enter a whole number from 0 to 100.';
+          return;
+        }
+        shared.feeRate = Math.round(percent) / 100;
+        closeFeeDialog();
+        if (syncAllScreens) syncAllScreens();
+      });
+
+      updateCart(screen, cartItems, shared.feeRate);
+      refreshOrderView(screen, cartItems, shared.feeRate);
+      refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+      refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
       setupSelects(screen);
 
       const flowViewByKey = { menu: menuView, order: orderView, pickup: pickupView, tip: tipView, payment: paymentView, confirmed: confirmedView };
       return {
         sync: () => {
-          updateCart(screen, cartItems);
-          refreshOrderView(screen, cartItems);
-          refreshPickupView(screen, cartItems);
-          refreshTipView(screen, cartItems, tipSelection);
-          refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+          updateCart(screen, cartItems, shared.feeRate);
+          refreshOrderView(screen, cartItems, shared.feeRate);
+          refreshPickupView(screen, cartItems, shared.feeRate);
+          refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+          refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
           phoneInput.value = shared.phone;
           showFlowView(flowViewByKey[shared.view] || menuView);
         }
       };
     };
 
-    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '' };
     const guestScreens = [...document.querySelectorAll('[data-screen]')].map((screen) => ({
       density: screen.dataset.screen,
       api: setupScreen(screen, shared)
     }));
+    syncAllScreens = () => guestScreens.forEach((entry) => entry.api.sync());
 
     const DENSITY_BREAKPOINT = 768;
     let activeDensity = null;
