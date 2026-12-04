@@ -902,13 +902,13 @@
         const chosenSize = sizeBlock.style.display !== 'none' ? sizeBlock.querySelector('.rail-select__option--selected') : null;
         const basePrice = chosenSize ? Number(chosenSize.dataset.price) : currentItem.price;
         const sizeLabel = chosenSize ? ` (${chosenSize.dataset.value})` : '';
-        cartItems.push({
-          ...currentItem,
-          price: basePrice + addOnTotal,
-          name: `${currentItem.name}${sizeLabel}${addOnNames.length ? ` + ${addOnNames.join(', ')}` : ''}`,
-          quantity,
-          specialInstructions: textarea.value.trim()
-        });
+        const name = `${currentItem.name}${sizeLabel}${addOnNames.length ? ` + ${addOnNames.join(', ')}` : ''}`;
+        const existing = cartItems.find((item) => item.name === name && item.price === basePrice + addOnTotal && item.specialInstructions === textarea.value.trim());
+        if (existing) {
+          existing.quantity = Math.min(10, existing.quantity + quantity);
+        } else {
+          cartItems.push({ ...currentItem, price: basePrice + addOnTotal, name, quantity, specialInstructions: textarea.value.trim() });
+        }
         updateCart(screen, cartItems);
         refreshOrderView(screen, cartItems);
         closeDialog(screen);
@@ -920,8 +920,8 @@
       screen.querySelector('[data-dialog-close]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-dialog-backdrop]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-reorder]').addEventListener('click', () => {
-        const reorderIds = ['al-pastor', 'al-pastor', 'carnitas', 'chips-guacamole', 'horchata'];
-        cartItems.push(...reorderIds.map((id) => ({ ...getMenuItem(id), quantity: 1, specialInstructions: '' })));
+        const reorderCounts = { 'al-pastor': 2, carnitas: 1, 'chips-guacamole': 1, horchata: 1 };
+        cartItems.push(...Object.entries(reorderCounts).map(([id, quantity]) => ({ ...getMenuItem(id), quantity, specialInstructions: '' })));
         updateCart(screen, cartItems);
         refreshOrderView(screen, cartItems);
         showToast(screen, 'Your last order was added to the cart.');
