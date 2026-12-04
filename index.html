@@ -20,6 +20,10 @@
   <link rel="stylesheet" href="rail/components/Toast.css">
   <link rel="stylesheet" href="rail/components/Tabs.css">
   <style>
+    #app [hidden] {
+      display: none !important;
+    }
+
     .guest-compact-menu-header {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -917,55 +921,44 @@
       const tipView = screen.querySelector('[data-tip-view]');
       const paymentView = screen.querySelector('[data-payment-view]');
       const confirmedView = screen.querySelector('[data-confirmed-view]');
+      const flowViews = [menuView, orderView, pickupView, tipView, paymentView, confirmedView];
+      const showFlowView = (activeView) => {
+        flowViews.forEach((view) => { view.hidden = view !== activeView; });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      };
       let tipSelection = '0.22';
       let paymentChoice = null;
       screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
         goToOrder.addEventListener('click', () => {
           refreshOrderView(screen, cartItems);
-          menuView.hidden = true;
-          orderView.hidden = false;
-          window.scrollTo({ top: 0, behavior: 'auto' });
+          showFlowView(orderView);
         });
       });
       screen.querySelector('[data-order-back]').addEventListener('click', () => {
-        orderView.hidden = true;
-        menuView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(menuView);
       });
       screen.querySelector('[data-pickup-back]').addEventListener('click', () => {
-        pickupView.hidden = true;
-        orderView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(orderView);
       });
       screen.querySelector('[data-add-tip]').addEventListener('click', () => {
         refreshTipView(screen, cartItems, tipSelection);
-        pickupView.hidden = true;
-        tipView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(tipView);
       });
       screen.querySelector('[data-tip-back]').addEventListener('click', () => {
-        tipView.hidden = true;
-        pickupView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(pickupView);
       });
       screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
-        tipView.hidden = true;
-        paymentView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(paymentView);
       });
       screen.querySelector('[data-payment-back]').addEventListener('click', () => {
-        paymentView.hidden = true;
-        tipView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(tipView);
       });
       screen.querySelector('[data-place-order]').addEventListener('click', () => {
         if (!paymentChoice) return;
         confirmedView.querySelector('[data-confirmation-number]').textContent = `LB-${Math.floor(100000 + Math.random() * 900000)}`;
         confirmedView.querySelector('[data-confirmed-total]').textContent = paymentView.querySelector('[data-payment-footer-total]').textContent;
-        paymentView.hidden = true;
-        confirmedView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        showFlowView(confirmedView);
       });
       confirmedView.querySelector('[data-start-new-order]').addEventListener('click', () => {
         cartItems = [];
@@ -975,10 +968,8 @@
         refreshPickupView(screen, cartItems);
         refreshTipView(screen, cartItems, tipSelection);
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
-        confirmedView.hidden = true;
-        menuView.hidden = false;
+        showFlowView(menuView);
         showToast(screen, 'Cart emptied. Ready for a new order.');
-        window.scrollTo({ top: 0, behavior: 'auto' });
       });
       paymentView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-payment-choice]');
@@ -1021,9 +1012,7 @@
         }
         if (button.matches('[data-choose-pickup]')) {
           refreshPickupView(screen, cartItems);
-          orderView.hidden = true;
-          pickupView.hidden = false;
-          window.scrollTo({ top: 0, behavior: 'auto' });
+          showFlowView(pickupView);
           return;
         }
         const card = button.closest('[data-order-card]');
