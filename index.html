@@ -24,6 +24,11 @@
       display: none !important;
     }
 
+    .guest-flow-tabs .rail-tab {
+      cursor: default;
+      pointer-events: none;
+    }
+
     .guest-compact-menu-header {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -136,7 +141,7 @@
     const getItemCategory = (id) => Object.entries(menuData).find(([, items]) => items.some((item) => item.id === id))?.[0];
 
     const renderCompactFlowNav = (activeLabel) => `
-      <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Order progress" style="justify-content: flex-end;">
+      <nav class="rail-tabs rail-tabs--underline guest-flow-tabs" role="tablist" aria-label="Order progress" style="justify-content: flex-end;">
         ${['Review Cart', 'Pickup Time', 'Add Tip', 'Payment'].map((label) => `<span class="rail-tab${label === activeLabel ? ' rail-tab--active' : ''}" role="tab" aria-selected="${label === activeLabel}">${label}</span>`).join('')}
       </nav>
     `;
