@@ -22,7 +22,7 @@
   <style>
     .guest-compact-menu-header {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       grid-template-areas: "info controls";
       gap: var(--space-inline-md);
       align-items: end;
@@ -41,13 +41,21 @@
       gap: var(--space-stack-sm);
       justify-items: end;
       min-width: 0;
+      width: 100%;
     }
 
     .guest-compact-menu-header__categories {
-      justify-self: end;
+      justify-self: stretch;
+      flex-wrap: wrap;
       max-width: 100%;
       min-width: 0;
-      overflow-x: auto;
+      overflow: visible;
+      padding-block: var(--space-inset-sm);
+      width: 100%;
+    }
+
+    .guest-compact-menu-header__categories .rail-tab {
+      flex: 1 1 auto;
     }
 
     .guest-compact-menu-header__cart {
