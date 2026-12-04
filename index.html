@@ -19,6 +19,53 @@
   <link rel="stylesheet" href="rail/components/Dialog.css">
   <link rel="stylesheet" href="rail/components/Toast.css">
   <link rel="stylesheet" href="rail/components/Tabs.css">
+  <style>
+    .guest-compact-menu-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "info controls";
+      gap: var(--space-inline-md);
+      align-items: end;
+    }
+
+    .guest-compact-menu-header__info {
+      display: grid;
+      grid-area: info;
+      gap: var(--space-stack-sm);
+      min-width: 0;
+    }
+
+    .guest-compact-menu-header__controls {
+      display: grid;
+      grid-area: controls;
+      gap: var(--space-stack-sm);
+      justify-items: end;
+      min-width: 0;
+    }
+
+    .guest-compact-menu-header__categories {
+      justify-self: end;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .guest-compact-menu-header__cart {
+      justify-self: end;
+      position: relative;
+    }
+
+    .guest-compact-menu-header__cart .rail-button {
+      text-align: center;
+      white-space: normal;
+    }
+
+    .guest-compact-menu-header__cart-count {
+      position: absolute;
+      top: calc(var(--space-inset-sm) * -1);
+      right: calc(var(--space-inset-sm) * -1);
+    }
+  </style>
 </head>
 <body>
   <div id="app">
@@ -534,15 +581,18 @@
     const renderScreen = (density) => `
       <div data-menu-view>
       ${density === 'compact' ? `
-      <header class="rail-card__body" style="display: grid; gap: var(--space-stack-md);">
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: end; gap: var(--space-inline-md);">
-          <div>
-            <p class="type-body" style="margin: 0;">Pickup</p>
-            <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
-            <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+      <header class="rail-card__body guest-compact-menu-header">
+        <div class="guest-compact-menu-header__info">
+          <p class="type-body" style="margin: 0;">Pickup</p>
+          <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
+          <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+        </div>
+        <div class="guest-compact-menu-header__controls">
+          <div class="guest-compact-menu-header__cart">
+            <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled>Go to your order</button>
+            <span class="rail-badge rail-badge--count guest-compact-menu-header__cart-count" data-cart-count aria-label="0 items in your order">0</span>
           </div>
-          <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories" style="justify-content: flex-end;">${renderCategoryTabs().replaceAll('button', 'span')}</nav>
-          <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled><span data-cart-count>0</span> items <span class="type-mono" data-cart-total>$0.00</span></button>
+          <nav class="rail-tabs rail-tabs--underline guest-compact-menu-header__categories" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>
         </div>
       </header>
       ` : `
@@ -580,7 +630,7 @@
         </div>
       </section>
 
-      ${density === 'compact' ? '<section class="rail-card__body"><h2 class="type-display" style="margin: 0;">Menu</h2></section>' : `<nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>`}
+      ${density === 'compact' ? '' : `<nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>`}
       <section>${renderCategoryPanels(density)}</section>
 
       ${density === 'compact' ? '' : `
@@ -612,7 +662,12 @@
 
     const updateCart = (screen, items) => {
       const totals = getOrderTotals(items);
-      screen.querySelectorAll('[data-cart-count]').forEach((count) => { count.textContent = String(totals.count); });
+      screen.querySelectorAll('[data-cart-count]').forEach((count) => {
+        count.textContent = String(totals.count);
+        if (count.hasAttribute('aria-label')) {
+          count.setAttribute('aria-label', `${totals.count} item${totals.count === 1 ? '' : 's'} in your order`);
+        }
+      });
       screen.querySelectorAll('[data-cart-total]').forEach((total) => { total.textContent = formatMoney(totals.total); });
       screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
         goToOrder.disabled = totals.count === 0;
