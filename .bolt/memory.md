@@ -14,7 +14,7 @@
 
 - **Hard constraint**: build only from `rail/components` and `rail/tokens.css` — no external colors, sizes, spacing, or ad-hoc styles.
 - **Color tokens**: Guest = paprika/gold palette; Line = dark cool-gray/indigo (unused for now).
-- **Density is responsive, not manual**: layout is chosen automatically from window width — phone layout below **768px**, tablet/laptop layout at 768px+ — re-evaluated live on resize (covers device rotation). All screens must work in both layouts.
+- **Density is responsive, not manual**: layout chosen automatically from window width — phone below **768px**, tablet/laptop at 768px+ — re-evaluated live on resize (covers device rotation). All screens must work in both layouts.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
 - **Header convention**: one top header per step screen — no duplicated heading in the content area.
@@ -24,10 +24,12 @@
 - **Payment options as buttons**: real Rail buttons with shared typography; selection state via primary brand fill; details folded into labels. "Place order" enables only after a method is selected.
 - **Non-interactive affordance rule**: order-progress tabs (Review Cart, Pickup Time, Add Tip, Payment) must not read as buttons — no hover state, neutral arrow cursor, active step keeps bold underline; status indicator only.
 - **Inline validation pattern**: design system error styling (red border + red helper line); descriptive, actionable, screen-reader-announced messages; errors clear once valid.
+- **Fee breakdown display**: service-fee line appears in cart breakdowns (cart screen and payment screen). At 0% fee: amount shows "$-.--", fee line (label and amount) rendered in the disabled color token; the fee disclosure line on the sticky cart bar disappears entirely. Nonzero fees render normally.
 
 ## Decisions, constraints & rationale
 
-- **Shared session across layouts**: the phone and tablet/laptop layout copies now share one session — cart contents and quantities, current screen/checkout step, tip selection (including "Custom" selected state, so the custom box reappears correctly), payment choice, and phone number all carry over when the window crosses 768px (tablet rotation, browser resize). Rationale: user explicitly wanted rotation/resizing to preserve everything; implemented.
+- **Shared session across layouts**: the phone and tablet/laptop layout copies share one session — cart contents/quantities, current screen/checkout step, tip selection (including "Custom" state), payment choice, phone number, and fee percentage all carry over across 768px. Rationale: rotation/resizing must preserve everything.
+- **Dynamic service fee**: fee percentage is a single shared value threaded through all screen renderers; totals and fee lines recalculate live in both layouts at once. Default 12%; resets on reload (not persisted). Set via a gear icon — **top-right in phone layout, bottom-left in tablet/laptop layout** — opening a settings Dialog with a 0–100 percentage input using the standard red error validation.
 - Screen 1 (menu): restaurant header, reorder card, scrollable menu cards with category tabs, customization Dialog, sticky footer cart bar; compact layout uses top-right cart button + count badge.
 - **Cart line merging**: identical items combine into a single cart line with the quantity in the item's Stepper — no duplicate rows. Repeat adds bump the existing line's stepper (capped at 10); "Order again" pre-fills merged quantities. Lines stay separate only when they genuinely differ (size, add-ons, special instructions).
 - **Drink size pattern**: sizeable drinks share one size set — 16 oz / 24 oz (+$1.25) — driven dynamically from each item's base price.
@@ -39,9 +41,10 @@
 
 ## Open questions & assumptions
 
-- Restaurant identity, real menu data source, and fee/price specifics are placeholders pending user input.
+- Restaurant identity, real menu data source, and fee/price specifics are placeholders pending user input. Fee percentage is admin-testable via the gear dialog; eventually restaurant-configurable.
 - Promo code behavior (validation, discounts) not yet defined — UI area exists only.
 - Pickup-time confirmation and readiness-estimate logic not yet specified.
 - Payment methods and confirmation number/text confirmation are placeholders; no real backend.
 - Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work.
 - Unresolved: whether compact layout should keep a sticky footer cart bar alongside the top-right cart button.
+- Open: whether fee percentage should persist across page reloads (currently session-only).
