@@ -86,11 +86,6 @@
 </head>
 <body>
   <div id="app">
-    <div class="rail-tabs rail-tabs--segmented" role="tablist" aria-label="Guest density preview">
-      <button class="rail-tab rail-tab--active" type="button" role="tab" aria-selected="true" aria-controls="comfortable-screen" data-density-tab="comfortable">Comfortable</button>
-      <button class="rail-tab" type="button" role="tab" aria-selected="false" aria-controls="compact-screen" data-density-tab="compact">Compact</button>
-    </div>
-
     <main>
       <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu" style="padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
@@ -1081,19 +1076,17 @@
 
     document.querySelectorAll('[data-screen]').forEach(setupScreen);
 
-    document.querySelectorAll('[data-density-tab]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const density = tab.dataset.densityTab;
-        document.querySelectorAll('[data-density-tab]').forEach((item) => {
-          const selected = item === tab;
-          item.classList.toggle('rail-tab--active', selected);
-          item.setAttribute('aria-selected', String(selected));
-        });
-        document.querySelectorAll('[data-screen]').forEach((screen) => {
-          screen.hidden = screen.dataset.screen !== density;
-        });
+    const DENSITY_BREAKPOINT = 768;
+    const showDensity = (density) => {
+      document.querySelectorAll('[data-screen]').forEach((screen) => {
+        screen.hidden = screen.dataset.screen !== density;
       });
-    });
+    };
+    const applyWindowDensity = () => {
+      showDensity(window.innerWidth >= DENSITY_BREAKPOINT ? 'compact' : 'comfortable');
+    };
+    window.addEventListener('resize', applyWindowDensity);
+    applyWindowDensity();
   </script>
 </body>
 </html>
