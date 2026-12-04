@@ -18,16 +18,18 @@
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
 - **Header convention**: one top header per step screen — no duplicated heading in the content area.
+- **Item card layout**: prices right-aligned on the far edge of item cards (menu and order review), directly across from the item name.
 - **Payment options as buttons** (user preference): payment methods rendered as real Rail buttons with shared button typography; selection state via primary brand fill; details (e.g. "Fastest", "Saved on this phone") folded into button labels. "Place order" enables only after a method is selected.
 
 ## Decisions, constraints & rationale
 
 - Screen 1 (menu): restaurant header, reorder card, scrollable menu cards with category tabs, customization Dialog, sticky footer cart bar, Toast on add, density switcher.
+- **Drink size pattern**: sizeable drinks (Horchata, Agua Fresca) share the same size option set — 16 oz / 24 oz (+$1.25) — driven dynamically from each item's own base price rather than duplicated per-item config.
 - **Order review**: step indicator, item cards, promo area, subtotal/fees/tax/total, pickup-time button. Backed by a **shared real cart model**; steppers adjust quantity (removal at zero), special instructions pre-populated from customization.
 - **Pickup time screen**: readiness estimate, pickup-time selector, phone number field, live-synced cart total, "Add a tip" button, back navigation.
 - **Tip screen**: selectable tip amounts, custom tip entry, "No tip" option, live total updates.
 - **Payment screen**: Apple Pay, Visa ending 4471, new credit/debit card, cash at pickup.
-- **Confirmation screen (new)**: shown on "Place order" press; states order is placed, shows a **freshly generated confirmation number** (e.g. "LB-482913"), total paid, and a note that a text confirmation is on the way. **"Start a new order"** button empties the cart, resets payment choice, and returns to the menu with an empty cart bar.
+- **Confirmation screen**: order placed state, freshly generated confirmation number (e.g. "LB-482913"), total paid, note about a text confirmation. **"Start a new order"** empties the cart, resets payment choice, and returns to the menu.
 - Preview/runtime: Node-based built-in static server (no new packages); preview works, UI code untouched.
 
 ## Open questions & assumptions
@@ -35,5 +37,5 @@
 - Restaurant identity, real menu data source, and fee/price specifics (service fee, tax rates) are placeholders pending user input.
 - Promo code behavior (validation, discounts) not yet defined — UI area exists only.
 - Pickup-time confirmation, phone number validation, and readiness-estimate logic not yet specified.
-- Payment methods (Visa 4471, Apple Pay) are placeholder data; confirmation number generation and "text confirmation" are placeholder behavior, not wired to a real backend.
+- Payment methods (Visa 4471, Apple Pay) are placeholder data; confirmation number and "text confirmation" are placeholder behavior, not wired to a real backend.
 - Underlying framework/runtime for consuming the CSS sources remains not fully identified; only the Node static-server launcher is known to work here.

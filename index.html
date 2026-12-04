@@ -55,9 +55,9 @@
         { id: 'street-corn', name: 'Street Corn', price: 5.50, description: 'Grilled corn, cotija, chile-lime crema, and cilantro.' }
       ],
       drinks: [
-        { id: 'horchata', name: 'Horchata', price: 3.25, description: 'House-made rice milk with cinnamon and vanilla.' },
+        { id: 'horchata', name: 'Horchata', price: 3.25, sizes: true, description: 'House-made rice milk with cinnamon and vanilla.' },
         { id: 'jarritos', name: 'Jarritos', price: 3.00, description: 'Choose from mandarin, lime, pineapple, or fruit punch.' },
-        { id: 'agua-fresca', name: 'Agua Fresca', price: 3.75, description: 'Seasonal fruit blended with lime and a little sweetness.' }
+        { id: 'agua-fresca', name: 'Agua Fresca', price: 3.75, sizes: true, description: 'Seasonal fruit blended with lime and a little sweetness.' }
       ]
     };
 
@@ -101,7 +101,7 @@
         <div class="rail-card__body">
           <div class="rail-card__meta">
             <h3 class="rail-card__title">${item.name}</h3>
-            <span class="type-mono">${formatMoney(item.price)}</span>
+            <span class="type-mono" style="margin-left: auto;">${formatMoney(item.price)}</span>
           </div>
           <div class="rail-card__meta">
             <div class="rail-stepper" data-order-stepper>
@@ -384,7 +384,7 @@
         <div class="rail-card__body">
           <div class="rail-card__meta">
             ${item.popular ? '<span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>' : '<span></span>'}
-            <span class="type-mono">${formatMoney(item.price)}</span>
+            <span class="type-mono" style="margin-left: auto;">${formatMoney(item.price)}</span>
           </div>
           <h3 class="rail-card__title">${item.name}</h3>
           <p class="rail-card__description">${item.description}</p>
@@ -665,11 +665,14 @@
         tortilla: category === 'tacos',
         salsa: category === 'tacos' || category === 'burritos',
         addons: category === 'tacos' || category === 'burritos',
-        size: item.id === 'horchata'
+        size: item.sizes === true
       };
       form.querySelectorAll('[data-custom]').forEach((block) => {
         block.style.display = showCustomization[block.dataset.custom] ? '' : 'none';
       });
+      const sizeOptions = form.querySelectorAll('[data-custom="size"] .rail-select__option');
+      sizeOptions[0].dataset.price = item.price.toFixed(2);
+      sizeOptions[1].dataset.price = (item.price + 1.25).toFixed(2);
       screen.querySelector('[data-dialog-backdrop]').hidden = false;
       dialog.setAttribute('open', '');
       dialog.querySelector('[data-item-form]').reset();
