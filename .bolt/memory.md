@@ -19,6 +19,7 @@
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
 - **Header convention**: one top header per step screen — no duplicated heading in the content area (e.g. compact menu has no duplicate "Menu" heading).
 - **Compact (tablet/laptop) menu header layout** (per reference screenshots): restaurant details left-aligned; **cart action in the upper-right corner with a live item-count badge**; **category tabs on the right side beneath the cart button**, full right-side width, interactive buttons. Saves vertical space for menu items. Functions unchanged.
+- **Compact tabs sizing preference**: tabs area should be expanded both vertically and horizontally so **no scrollbars are visible** — tabs wrap instead of scrolling horizontally; user dislikes visible overflow on category navigation.
 - **Item card price alignment**: prices right-aligned on the far edge of item cards, sharing a top line with whatever leads the card — the "Popular" tag when present (name below), otherwise the item name itself. Applies to menu and order review; both densities.
 - **Payment options as buttons** (user preference): payment methods rendered as real Rail buttons with shared button typography; selection state via primary brand fill; details (e.g. "Fastest", "Saved on this phone") folded into button labels. "Place order" enables only after a method is selected.
 
@@ -31,6 +32,7 @@
 - **Tip screen**: selectable tip amounts, custom tip entry, "No tip" option, live total updates.
 - **Payment screen**: Apple Pay, Visa ending 4471, new credit/debit card, cash at pickup.
 - **Confirmation screen**: order placed state, freshly generated confirmation number (e.g. "LB-482913"), total paid, note about a text confirmation. **"Start a new order"** empties the cart, resets payment choice, and returns to the menu.
+- **Compact tabs fix**: replaced the auto-sized right column / horizontal-overflow tabs with a wider two-column header balance, full-width tabs, and wrapping behavior so the navigation grows in both directions instead of scrolling.
 - Preview/runtime: Node-based built-in static server (no new packages); preview works, UI code untouched.
 
 ## Open questions & assumptions
