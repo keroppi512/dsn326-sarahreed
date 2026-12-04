@@ -340,6 +340,42 @@
       </div>
     `;
 
+    const renderConfirmedView = (density) => `
+      <div data-confirmed-view hidden>
+        <header class="rail-card__body">
+          <div class="rail-card__meta">
+            <span class="type-caption">Step 5</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand">5 of 5</span>
+          </div>
+          <h1 class="type-display" style="margin: 0;">Order placed</h1>
+        </header>
+
+        <section class="rail-card">
+          <div class="rail-card__body">
+            <div class="rail-card__meta">
+              <span class="rail-badge rail-badge--status rail-badge--success" aria-label="Order confirmed"></span>
+              <span class="type-label">Taquería La Brasa is getting your order ready</span>
+            </div>
+            <div class="rail-card__meta">
+              <span>Confirmation number</span>
+              <strong class="type-mono" data-confirmation-number>—</strong>
+            </div>
+            <div class="rail-card__meta">
+              <span>Total paid</span>
+              <strong data-confirmed-total>$0.00</strong>
+            </div>
+            <p class="type-body" style="margin: 0;">A text confirmation is on its way to the phone number you gave us.</p>
+          </div>
+        </section>
+
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+          <div class="rail-card__body">
+            <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-start-new-order>Start a new order</button>
+          </div>
+        </footer>
+      </div>
+    `;
+
     const renderMenuCards = (category) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
@@ -499,6 +535,7 @@
       ${renderPickupView(density)}
       ${renderTipView(density)}
       ${renderPaymentView(density)}
+      ${renderConfirmedView(density)}
       ${renderDialog(density)}
       <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Notifications" data-toast-region></div>
     `;
@@ -728,6 +765,7 @@
       const pickupView = screen.querySelector('[data-pickup-view]');
       const tipView = screen.querySelector('[data-tip-view]');
       const paymentView = screen.querySelector('[data-payment-view]');
+      const confirmedView = screen.querySelector('[data-confirmed-view]');
       let tipSelection = '0.22';
       let paymentChoice = null;
       screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
@@ -769,7 +807,25 @@
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
       screen.querySelector('[data-place-order]').addEventListener('click', () => {
-        if (paymentChoice) showToast(screen, 'Your order has been placed.');
+        if (!paymentChoice) return;
+        confirmedView.querySelector('[data-confirmation-number]').textContent = `LB-${Math.floor(100000 + Math.random() * 900000)}`;
+        confirmedView.querySelector('[data-confirmed-total]').textContent = paymentView.querySelector('[data-payment-footer-total]').textContent;
+        paymentView.hidden = true;
+        confirmedView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      confirmedView.querySelector('[data-start-new-order]').addEventListener('click', () => {
+        cartItems = [];
+        paymentChoice = null;
+        updateCart(screen, cartItems);
+        refreshOrderView(screen, cartItems);
+        refreshPickupView(screen, cartItems);
+        refreshTipView(screen, cartItems, tipSelection);
+        refreshPaymentView(screen, cartItems, tipSelection, paymentChoice);
+        confirmedView.hidden = true;
+        menuView.hidden = false;
+        showToast(screen, 'Cart emptied. Ready for a new order.');
+        window.scrollTo({ top: 0, behavior: 'auto' });
       });
       paymentView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-payment-choice]');
