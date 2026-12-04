@@ -229,10 +229,10 @@
       return `
         <div data-tip-view hidden>
           <header class="rail-card__body">
-            <div class="rail-card__meta">
-              <button class="rail-button rail-button--tertiary" type="button" data-tip-back>&larr; Back</button>
-              <span class="type-caption">Step 3</span>
-              <span class="rail-badge rail-badge--label rail-badge--brand">3 of 5</span>
+            <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+              <button class="rail-button rail-button--tertiary" type="button" data-tip-back style="justify-self: start;">&larr; Back</button>
+              <span class="type-caption" style="justify-self: center;">Step 3</span>
+              <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">3 of 5</span>
             </div>
             <h1 class="type-display" style="margin: 0;">Add a tip</h1>
           </header>
