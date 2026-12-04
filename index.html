@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Heard Guest Menu</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="rail/tokens.css">
   <link rel="stylesheet" href="rail/components/Button.css">
   <link rel="stylesheet" href="rail/components/Input.css">
@@ -37,17 +40,17 @@
   <script>
     const menuData = {
       tacos: [
-        { id: 'al-pastor', name: 'Al Pastor Taco', price: 4.25, description: 'Spit-roasted marinated pork, grilled pineapple, white onion, cilantro.' },
-        { id: 'carne-asada', name: 'Carne Asada Taco', price: 4.75, description: 'Grilled skirt steak, white onion, cilantro, lime.' },
+        { id: 'al-pastor', name: 'Al Pastor Taco', price: 4.25, popular: true, description: 'Spit-roasted marinated pork, grilled pineapple, white onion, cilantro.' },
+        { id: 'carne-asada', name: 'Carne Asada Taco', price: 4.75, popular: true, description: 'Grilled skirt steak, white onion, cilantro, lime.' },
         { id: 'carnitas', name: 'Carnitas Taco', price: 4.50, description: 'Slow-braised pork, pickled onion, cilantro, salsa verde.' },
         { id: 'chicken-tinga', name: 'Chicken Tinga Taco', price: 4.25, description: 'Chipotle-braised chicken, crema, avocado, crispy tortilla.' }
       ],
       burritos: [
-        { id: 'brasa-burrito', name: 'La Brasa Burrito', price: 13.50, description: 'Choice of filling, rice, beans, queso, salsa, and fresh toppings.' },
+        { id: 'brasa-burrito', name: 'La Brasa Burrito', price: 13.50, popular: true, description: 'Choice of filling, rice, beans, queso, salsa, and fresh toppings.' },
         { id: 'california-bowl', name: 'California Bowl', price: 14.25, description: 'Rice, beans, carne asada, guacamole, pico de gallo, and crema.' }
       ],
       sides: [
-        { id: 'chips-guacamole', name: 'Chips & Guacamole', price: 8.00, description: 'House-fried corn chips with fresh avocado, lime, and cilantro.' },
+        { id: 'chips-guacamole', name: 'Chips & Guacamole', price: 8.00, popular: true, description: 'House-fried corn chips with fresh avocado, lime, and cilantro.' },
         { id: 'mexican-rice', name: 'Mexican Rice', price: 3.50, description: 'Tomato-seasoned rice with roasted garlic and herbs.' },
         { id: 'street-corn', name: 'Street Corn', price: 5.50, description: 'Grilled corn, cotija, chile-lime crema, and cilantro.' }
       ],
@@ -69,10 +72,9 @@
 
     const getMenuItem = (id) => Object.values(menuData).flat().find((item) => item.id === id);
 
-    const getInitialCartItems = () => [
-      { ...getMenuItem('al-pastor'), quantity: 1, specialInstructions: '' },
-      { ...getMenuItem('carnitas'), quantity: 1, specialInstructions: '' }
-    ];
+    const getInitialCartItems = () => [];
+
+    const getItemCategory = (id) => Object.entries(menuData).find(([, items]) => items.some((item) => item.id === id))?.[0];
 
     const getOrderTotals = (items) => {
       const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -99,7 +101,7 @@
         <div class="rail-card__body">
           <div class="rail-card__meta">
             <h3 class="rail-card__title">${item.name}</h3>
-            <span>${formatMoney(item.price)}</span>
+            <span class="type-mono">${formatMoney(item.price)}</span>
           </div>
           <div class="rail-card__meta">
             <div class="rail-stepper" data-order-stepper>
@@ -120,10 +122,10 @@
     const renderOrderView = (density) => `
       <div data-order-view hidden>
         <header class="rail-card__body">
-          <div class="rail-card__meta">
-            <button class="rail-button rail-button--tertiary" type="button" data-order-back>&larr; Back</button>
-            <span class="type-caption">Step 1</span>
-            <span class="rail-badge rail-badge--label rail-badge--brand">1 of 5</span>
+          <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+            <button class="rail-button rail-button--tertiary" type="button" data-order-back style="justify-self: start;">&larr; Back</button>
+            <span class="type-caption" style="justify-self: center;">Step 1</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">1 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Your Order</h1>
         </header>
@@ -148,9 +150,9 @@
 
         <section class="rail-card">
           <div class="rail-card__body">
-            <div class="rail-card__meta"><span>Subtotal</span><span data-order-subtotal>$8.75</span></div>
-            <div class="rail-card__meta"><span>Service Fee (12%)</span><span data-order-service-fee>$1.05</span></div>
-            <div class="rail-card__meta"><span>Tax</span><span data-order-tax>$0.81</span></div>
+            <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-order-subtotal>$8.75</span></div>
+            <div class="rail-card__meta"><span>Service Fee (12%)</span><span class="type-mono" data-order-service-fee>$1.05</span></div>
+            <div class="rail-card__meta"><span>Tax</span><span class="type-mono" data-order-tax>$0.81</span></div>
           </div>
         </section>
 
@@ -158,7 +160,7 @@
           <div class="rail-card__body">
             <div class="rail-card__meta">
               <span class="type-body">Total</span>
-              <strong class="type-body" data-order-total>$10.61</strong>
+              <strong class="type-mono" data-order-total>$10.61</strong>
             </div>
             <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-choose-pickup>Choose a pickup time</button>
           </div>
@@ -169,10 +171,10 @@
     const renderPickupView = (density) => `
       <div data-pickup-view hidden>
         <header class="rail-card__body">
-          <div class="rail-card__meta">
-            <button class="rail-button rail-button--tertiary" type="button" data-pickup-back>&larr; Back</button>
-            <span class="type-caption">Step 2</span>
-            <span class="rail-badge rail-badge--label rail-badge--brand">2 of 5</span>
+          <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+            <button class="rail-button rail-button--tertiary" type="button" data-pickup-back style="justify-self: start;">&larr; Back</button>
+            <span class="type-caption" style="justify-self: center;">Step 2</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">2 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Pickup time</h1>
         </header>
@@ -207,7 +209,7 @@
           <div class="rail-card__body">
             <div class="rail-card__meta">
               <span class="type-body">Total</span>
-              <strong class="type-body" data-pickup-total>$10.61</strong>
+              <strong class="type-mono" data-pickup-total>$10.61</strong>
             </div>
             <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-add-tip>Add a tip</button>
           </div>
@@ -258,7 +260,7 @@
             <div class="rail-card__body">
               <div class="rail-card__meta">
                 <span class="type-body">Total</span>
-                <strong class="type-body" data-tip-total>$10.61</strong>
+                <strong class="type-mono" data-tip-total>$10.61</strong>
               </div>
               <p class="type-body" style="margin: 0;">Includes fees, tax and tip.</p>
             </div>
@@ -268,7 +270,7 @@
             <div class="rail-card__body">
               <div class="rail-card__meta">
                 <span class="type-body">Total</span>
-                <strong class="type-body" data-tip-footer-total>$10.61</strong>
+                <strong class="type-mono" data-tip-footer-total>$10.61</strong>
               </div>
               <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-go-to-payment>Go to payment</button>
             </div>
@@ -280,10 +282,10 @@
     const renderPaymentView = (density) => `
       <div data-payment-view hidden>
         <header class="rail-card__body">
-          <div class="rail-card__meta">
-            <button class="rail-button rail-button--tertiary" type="button" data-payment-back>&larr; Back</button>
-            <span class="type-caption">Step 4</span>
-            <span class="rail-badge rail-badge--label rail-badge--brand">4 of 5</span>
+          <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+            <button class="rail-button rail-button--tertiary" type="button" data-payment-back style="justify-self: start;">&larr; Back</button>
+            <span class="type-caption" style="justify-self: center;">Step 4</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">4 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Payment</h1>
         </header>
@@ -312,11 +314,11 @@
 
         <section class="rail-card">
           <div class="rail-card__body">
-            <div class="rail-card__meta"><span>Subtotal</span><span data-payment-subtotal>$8.75</span></div>
-            <div class="rail-card__meta"><span>Service fee (12%)</span><span data-payment-service-fee>$1.05</span></div>
-            <div class="rail-card__meta"><span>Sales tax</span><span data-payment-tax>$0.81</span></div>
-            <div class="rail-card__meta"><span>Tip</span><span data-payment-tip>$2.33</span></div>
-            <div class="rail-card__meta"><strong>Total</strong><strong data-payment-total>$12.94</strong></div>
+            <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-payment-subtotal>$8.75</span></div>
+            <div class="rail-card__meta"><span>Service fee (12%)</span><span class="type-mono" data-payment-service-fee>$1.05</span></div>
+            <div class="rail-card__meta"><span>Sales tax</span><span class="type-mono" data-payment-tax>$0.81</span></div>
+            <div class="rail-card__meta"><span>Tip</span><span class="type-mono" data-payment-tip>$2.33</span></div>
+            <div class="rail-card__meta"><strong>Total</strong><strong class="type-mono" data-payment-total>$12.94</strong></div>
           </div>
         </section>
 
@@ -332,7 +334,7 @@
           <div class="rail-card__body">
             <div class="rail-card__meta">
               <span class="type-body">Total</span>
-              <strong class="type-body" data-payment-footer-total>$12.94</strong>
+              <strong class="type-mono" data-payment-footer-total>$12.94</strong>
             </div>
             <button class="rail-button rail-button--primary rail-button--full-width rail-button--disabled" type="button" disabled data-place-order>Place order</button>
           </div>
@@ -343,9 +345,10 @@
     const renderConfirmedView = (density) => `
       <div data-confirmed-view hidden>
         <header class="rail-card__body">
-          <div class="rail-card__meta">
-            <span class="type-caption">Step 5</span>
-            <span class="rail-badge rail-badge--label rail-badge--brand">5 of 5</span>
+          <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+            <span></span>
+            <span class="type-caption" style="justify-self: center;">Step 5</span>
+            <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">5 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Order placed</h1>
         </header>
@@ -362,7 +365,7 @@
             </div>
             <div class="rail-card__meta">
               <span>Total paid</span>
-              <strong data-confirmed-total>$0.00</strong>
+              <strong class="type-mono" data-confirmed-total>$0.00</strong>
             </div>
             <p class="type-body" style="margin: 0;">A text confirmation is on its way to the phone number you gave us.</p>
           </div>
@@ -380,8 +383,8 @@
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
           <div class="rail-card__meta">
-            <span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>
-            <span>${formatMoney(item.price)}</span>
+            ${item.popular ? '<span class="rail-badge rail-badge--label rail-badge--brand">Popular</span>' : '<span></span>'}
+            <span class="type-mono">${formatMoney(item.price)}</span>
           </div>
           <h3 class="rail-card__title">${item.name}</h3>
           <p class="rail-card__description">${item.description}</p>
@@ -414,7 +417,7 @@
           <p class="type-heading" data-dialog-item-name>Menu item</p>
           <p data-dialog-item-description>Choose your preferences below.</p>
 
-          <div class="rail-select" data-custom-select>
+          <div class="rail-select" data-custom-select data-custom="tortilla">
             <label class="rail-select__label" for="tortilla-${density}">Tortilla</label>
             <button class="rail-select__trigger" type="button" id="tortilla-${density}" aria-haspopup="listbox" aria-expanded="false">
               <span class="rail-select__value">Corn</span>
@@ -427,7 +430,7 @@
             </ul>
           </div>
 
-          <div class="rail-select" data-custom-select>
+          <div class="rail-select" data-custom-select data-custom="salsa">
             <label class="rail-select__label" for="salsa-${density}">Salsa</label>
             <button class="rail-select__trigger" type="button" id="salsa-${density}" aria-haspopup="listbox" aria-expanded="false">
               <span class="rail-select__value">Roja</span>
@@ -440,7 +443,7 @@
             </ul>
           </div>
 
-          <fieldset class="rail-checkbox-group">
+          <fieldset class="rail-checkbox-group" data-custom="addons">
             <legend class="rail-checkbox-group__legend">Add-ons</legend>
             <label class="rail-checkbox">
               <input class="rail-checkbox__input" type="checkbox" data-addon="Guacamole" data-price="2.50">
@@ -461,6 +464,18 @@
               <span class="rail-input__helper">Optional</span>
               <span class="rail-input__char-count">0 / 160</span>
             </div>
+          </div>
+
+          <div class="rail-select" data-custom-select data-custom="size">
+            <label class="rail-select__label" for="size-${density}">Size</label>
+            <button class="rail-select__trigger" type="button" id="size-${density}" aria-haspopup="listbox" aria-expanded="false">
+              <span class="rail-select__value">16 oz</span>
+              <span class="rail-select__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <ul class="rail-select__dropdown" role="listbox" aria-labelledby="size-${density}">
+              <li class="rail-select__option rail-select__option--selected" role="option" aria-selected="true" data-value="16 oz" data-price="3.25">16 oz</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="24 oz" data-price="4.50">24 oz (+$1.25)</li>
+            </ul>
           </div>
 
           <div>
@@ -523,10 +538,10 @@
         <div class="rail-card__body">
           <div class="rail-card__meta">
             <span><strong data-cart-count>2</strong> items</span>
-            <strong data-cart-total>$10.61</strong>
+            <strong class="type-mono" data-cart-total>$10.61</strong>
           </div>
           <p class="type-caption">*Includes a 12% restaurant service fee</p>
-          <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-go-to-order>Go to your order</button>
+          <button class="rail-button rail-button--primary rail-button--full-width rail-button--disabled" type="button" disabled data-go-to-order>Go to your order</button>
         </div>
       </footer>
       </div>
@@ -548,6 +563,9 @@
       const totals = getOrderTotals(items);
       screen.querySelector('[data-cart-count]').textContent = String(totals.count);
       screen.querySelector('[data-cart-total]').textContent = formatMoney(totals.total);
+      const goToOrder = screen.querySelector('[data-go-to-order]');
+      goToOrder.disabled = totals.count === 0;
+      goToOrder.classList.toggle('rail-button--disabled', totals.count === 0);
     };
 
     const refreshOrderView = (screen, items) => {
@@ -641,6 +659,16 @@
       const dialog = screen.querySelector('[data-item-dialog]');
       screen.querySelector('[data-dialog-item-name]').textContent = item.name;
       screen.querySelector('[data-dialog-item-description]').textContent = item.description;
+      const category = getItemCategory(item.id);
+      const showCustomization = {
+        tortilla: category === 'tacos',
+        salsa: category === 'tacos' || category === 'burritos',
+        addons: category === 'tacos' || category === 'burritos',
+        size: item.id === 'horchata'
+      };
+      form.querySelectorAll('[data-custom]').forEach((block) => {
+        block.style.display = showCustomization[block.dataset.custom] ? '' : 'none';
+      });
       screen.querySelector('[data-dialog-backdrop]').hidden = false;
       dialog.setAttribute('open', '');
       dialog.querySelector('[data-item-form]').reset();
@@ -736,10 +764,14 @@
         const quantity = Number(stepperValue.textContent);
         const addOnTotal = [...form.querySelectorAll('[data-price]:checked')].reduce((sum, checkbox) => sum + Number(checkbox.dataset.price), 0);
         const addOnNames = [...form.querySelectorAll('[data-price]:checked')].map((checkbox) => checkbox.dataset.addon);
+        const sizeBlock = form.querySelector('[data-custom="size"]');
+        const chosenSize = sizeBlock.style.display !== 'none' ? sizeBlock.querySelector('.rail-select__option--selected') : null;
+        const basePrice = chosenSize ? Number(chosenSize.dataset.price) : currentItem.price;
+        const sizeLabel = chosenSize ? ` (${chosenSize.dataset.value})` : '';
         cartItems.push({
           ...currentItem,
-          price: currentItem.price + addOnTotal,
-          name: addOnNames.length ? `${currentItem.name} + ${addOnNames.join(', ')}` : currentItem.name,
+          price: basePrice + addOnTotal,
+          name: `${currentItem.name}${sizeLabel}${addOnNames.length ? ` + ${addOnNames.join(', ')}` : ''}`,
           quantity,
           specialInstructions: textarea.value.trim()
         });
