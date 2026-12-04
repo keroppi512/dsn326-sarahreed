@@ -114,7 +114,7 @@
         { id: 'california-bowl', name: 'California Bowl', price: 14.25, description: 'Rice, beans, carne asada, guacamole, pico de gallo, and crema.' }
       ],
       sides: [
-        { id: 'chips-guacamole', name: 'Chips & Guacamole', price: 8.00, popular: true, description: 'House-fried corn chips with fresh avocado, lime, and cilantro.' },
+        { id: 'chips-guacamole', name: 'Chips & Guacamole', price: 7.50, popular: true, description: 'House-fried corn chips with fresh avocado, lime, and cilantro.' },
         { id: 'mexican-rice', name: 'Mexican Rice', price: 3.50, description: 'Tomato-seasoned rice with roasted garlic and herbs.' },
         { id: 'street-corn', name: 'Street Corn', price: 5.50, description: 'Grilled corn, cotija, chile-lime crema, and cilantro.' }
       ],
@@ -640,7 +640,7 @@
             <span>Order again <span aria-hidden="true">&bull;</span> Thursday</span>
             <span class="rail-badge rail-badge--label rail-badge--success">Last order</span>
           </div>
-          <p class="rail-card__description">2&times; Al Pastor Taco <span aria-hidden="true">&bull;</span> Carnitas Taco <span aria-hidden="true">&bull;</span> Chips &amp; Guacamole <span aria-hidden="true">&bull;</span> Horchata</p>
+          <p class="rail-card__description">2&times; Al Pastor Taco <span aria-hidden="true">&bull;</span> Chips &amp; Guacamole <span aria-hidden="true">&bull;</span> Horchata</p>
         </div>
         <div class="rail-card__actions">
           <button class="rail-button rail-button--secondary" type="button" data-reorder>Order again</button>
@@ -920,7 +920,7 @@
       screen.querySelector('[data-dialog-close]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-dialog-backdrop]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-reorder]').addEventListener('click', () => {
-        const reorderCounts = { 'al-pastor': 2, carnitas: 1, 'chips-guacamole': 1, horchata: 1 };
+        const reorderCounts = { 'al-pastor': 2, 'chips-guacamole': 1, horchata: 1 };
         cartItems.push(...Object.entries(reorderCounts).map(([id, quantity]) => ({ ...getMenuItem(id), quantity, specialInstructions: '' })));
         updateCart(screen, cartItems);
         refreshOrderView(screen, cartItems);
