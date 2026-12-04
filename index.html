@@ -920,7 +920,8 @@
       screen.querySelector('[data-dialog-close]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-dialog-backdrop]').addEventListener('click', () => closeDialog(screen));
       screen.querySelector('[data-reorder]').addEventListener('click', () => {
-        cartItems = getInitialCartItems();
+        const reorderIds = ['al-pastor', 'al-pastor', 'carnitas', 'chips-guacamole', 'horchata'];
+        cartItems.push(...reorderIds.map((id) => ({ ...getMenuItem(id), quantity: 1, specialInstructions: '' })));
         updateCart(screen, cartItems);
         refreshOrderView(screen, cartItems);
         showToast(screen, 'Your last order was added to the cart.');
