@@ -31,7 +31,7 @@
       <section id="comfortable-screen" class="density-comfortable env-standard" data-screen="comfortable" role="tabpanel" aria-label="Comfortable Guest menu" style="padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
-      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden style="padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
+      <section id="compact-screen" class="density-compact env-standard" data-screen="compact" role="tabpanel" aria-label="Compact Guest menu" hidden style="padding: var(--space-inset-lg); padding-bottom: calc(var(--button-height) + 6 * var(--space-inset-md));">
         <p class="type-caption">Loading menu preview...</p>
       </section>
     </main>
@@ -75,6 +75,31 @@
     const getInitialCartItems = () => [];
 
     const getItemCategory = (id) => Object.entries(menuData).find(([, items]) => items.some((item) => item.id === id))?.[0];
+
+    const renderCompactFlowNav = (activeLabel) => `
+      <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Order progress" style="justify-content: flex-end;">
+        ${['Review Cart', 'Pickup Time', 'Add Tip', 'Payment'].map((label) => `<span class="rail-tab${label === activeLabel ? ' rail-tab--active' : ''}" role="tab" aria-selected="${label === activeLabel}">${label}</span>`).join('')}
+      </nav>
+    `;
+
+    const renderCompactStepHeader = (step, title, backAttribute, activeLabel) => `
+      <header class="rail-card__body" style="display: grid; grid-column: 1 / -1; gap: var(--space-stack-md);">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; gap: var(--space-inline-md);">
+          <div>
+            <p class="type-body" style="margin: 0;">Pickup</p>
+            <p class="type-heading" style="margin: 0;">Taquería La Brasa</p>
+            <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+          </div>
+          ${renderCompactFlowNav(activeLabel)}
+        </div>
+        <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+          ${backAttribute ? `<button class="rail-button rail-button--tertiary" type="button" ${backAttribute} style="justify-self: start;">&larr; Back</button>` : '<span></span>'}
+          <span class="type-caption" style="justify-self: center;">Step ${step}</span>
+          <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">${step} of 5</span>
+        </div>
+        <h1 class="type-display" style="margin: 0;">${title}</h1>
+      </header>
+    `;
 
     const getOrderTotals = (items) => {
       const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -120,7 +145,8 @@
     `).join('');
 
     const renderOrderView = (density) => `
-      <div data-order-view hidden>
+      <div data-order-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
+        ${density === 'compact' ? renderCompactStepHeader(1, 'Your Order', 'data-order-back', 'Review Cart') : `
         <header class="rail-card__body">
           <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
             <button class="rail-button rail-button--tertiary" type="button" data-order-back style="justify-self: start;">&larr; Back</button>
@@ -128,9 +154,9 @@
             <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">1 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Your Order</h1>
-        </header>
+        </header>`}
 
-        <section class="rail-card__body">
+        <section class="rail-card__body"${density === 'compact' ? ' style="grid-column: 1 / -1;"' : ''}>
           <p class="type-body" style="margin: 0;"><span data-order-count>2</span> items</p>
         </section>
 
@@ -148,7 +174,7 @@
           </div>
         </section>
 
-        <section class="rail-card">
+        <section class="rail-card"${density === 'compact' ? ' style="grid-column: 2;"' : ''}>
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-order-subtotal>$8.75</span></div>
             <div class="rail-card__meta"><span>Service Fee (12%)</span><span class="type-mono" data-order-service-fee>$1.05</span></div>
@@ -169,7 +195,8 @@
     `;
 
     const renderPickupView = (density) => `
-      <div data-pickup-view hidden>
+      <div data-pickup-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-md); align-items: start;"' : ''}>
+        ${density === 'compact' ? renderCompactStepHeader(2, 'Pickup time', 'data-pickup-back', 'Pickup Time') : `
         <header class="rail-card__body">
           <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
             <button class="rail-button rail-button--tertiary" type="button" data-pickup-back style="justify-self: start;">&larr; Back</button>
@@ -177,7 +204,7 @@
             <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">2 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Pickup time</h1>
-        </header>
+        </header>`}
 
         <section class="rail-card">
           <div class="rail-card__body">
@@ -227,7 +254,8 @@
         { key: '0', label: 'No tip' }
       ];
       return `
-        <div data-tip-view hidden>
+        <div data-tip-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
+          ${density === 'compact' ? renderCompactStepHeader(3, 'Add a tip', 'data-tip-back', 'Add Tip') : `
           <header class="rail-card__body">
             <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
               <button class="rail-button rail-button--tertiary" type="button" data-tip-back style="justify-self: start;">&larr; Back</button>
@@ -235,7 +263,7 @@
               <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">3 of 5</span>
             </div>
             <h1 class="type-display" style="margin: 0;">Add a tip</h1>
-          </header>
+          </header>`}
 
           <section class="rail-card__body">
             <p class="type-body" style="margin: 0;">100% of your tip goes to the crew at Taquería La Brasa.</p>
@@ -280,7 +308,8 @@
     };
 
     const renderPaymentView = (density) => `
-      <div data-payment-view hidden>
+      <div data-payment-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
+        ${density === 'compact' ? renderCompactStepHeader(4, 'Payment', 'data-payment-back', 'Payment') : `
         <header class="rail-card__body">
           <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
             <button class="rail-button rail-button--tertiary" type="button" data-payment-back style="justify-self: start;">&larr; Back</button>
@@ -288,7 +317,7 @@
             <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">4 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Payment</h1>
-        </header>
+        </header>`}
 
         <section class="rail-card__body">
           <p class="type-label" style="margin: 0;">Pay with</p>
@@ -343,7 +372,8 @@
     `;
 
     const renderConfirmedView = (density) => `
-      <div data-confirmed-view hidden>
+      <div data-confirmed-view hidden${density === 'compact' ? ' style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-inline-md); align-items: start;"' : ''}>
+        ${density === 'compact' ? renderCompactStepHeader(5, 'Order placed', '', 'Payment') : `
         <header class="rail-card__body">
           <div class="rail-card__meta" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
             <span></span>
@@ -351,7 +381,7 @@
             <span class="rail-badge rail-badge--label rail-badge--brand" style="justify-self: end;">5 of 5</span>
           </div>
           <h1 class="type-display" style="margin: 0;">Order placed</h1>
-        </header>
+        </header>`}
 
         <section class="rail-card">
           <div class="rail-card__body">
@@ -379,7 +409,7 @@
       </div>
     `;
 
-    const renderMenuCards = (category) => menuData[category].map((item) => `
+    const renderMenuCards = (category, density) => menuData[category].map((item) => `
       <article class="rail-card" role="button" tabindex="0" data-menu-item="${item.id}">
         <div class="rail-card__body">
           ${item.popular ? `
@@ -403,13 +433,13 @@
       <button class="rail-tab${index === 0 ? ' rail-tab--active' : ''}" type="button" role="tab" aria-selected="${index === 0}" aria-controls="menu-panel-${category}" data-category-tab="${category}">${label}</button>
     `).join('');
 
-    const renderCategoryPanels = () => Object.keys(categoryLabels).map((category, index) => `
+    const renderCategoryPanels = (density) => Object.keys(categoryLabels).map((category, index) => `
       <div class="rail-tab-panel" id="menu-panel-${category}" role="tabpanel" aria-label="${categoryLabels[category]}"${index === 0 ? '' : ' hidden'}>
         <div class="rail-card__body">
           <h2 class="type-heading" style="margin: 0;">${categoryLabels[category]}</h2>
           ${category === 'tacos' ? '<p class="type-body" style="margin: 0;">Served on two corn tortillas unless you say otherwise.</p>' : '<p class="type-body" style="margin: 0;">Made to order with fresh ingredients from La Brasa.</p>'}
         </div>
-        <div class="rail-card__body">${renderMenuCards(category)}</div>
+        <div class="rail-card__body"${density === 'compact' ? ' style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap-sm);"' : ''}>${renderMenuCards(category, density)}</div>
       </div>
     `).join('');
 
@@ -503,6 +533,19 @@
 
     const renderScreen = (density) => `
       <div data-menu-view>
+      ${density === 'compact' ? `
+      <header class="rail-card__body" style="display: grid; gap: var(--space-stack-md);">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: end; gap: var(--space-inline-md);">
+          <div>
+            <p class="type-body" style="margin: 0;">Pickup</p>
+            <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
+            <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
+          </div>
+          <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories" style="justify-content: flex-end;">${renderCategoryTabs().replaceAll('button', 'span')}</nav>
+          <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled><span data-cart-count>0</span> items <span class="type-mono" data-cart-total>$0.00</span></button>
+        </div>
+      </header>
+      ` : `
       <header class="rail-card__body">
         <p class="type-body" style="margin: 0;">Pickup</p>
         <h1 class="type-display" style="margin: 0;">Taquería La Brasa</h1>
@@ -522,6 +565,7 @@
       <section class="rail-card__body">
         <h2 class="type-display" style="margin: 0;">Menu</h2>
       </section>
+      `}
 
       <section class="rail-card">
         <div class="rail-card__body">
@@ -536,11 +580,10 @@
         </div>
       </section>
 
-      <nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">
-        ${renderCategoryTabs()}
-      </nav>
-      <section>${renderCategoryPanels()}</section>
+      ${density === 'compact' ? '<section class="rail-card__body"><h2 class="type-display" style="margin: 0;">Menu</h2></section>' : `<nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>`}
+      <section>${renderCategoryPanels(density)}</section>
 
+      ${density === 'compact' ? '' : `
       <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
         <div class="rail-card__body">
           <div class="rail-card__meta">
@@ -551,6 +594,7 @@
           <button class="rail-button rail-button--primary rail-button--full-width rail-button--disabled" type="button" disabled data-go-to-order>Go to your order</button>
         </div>
       </footer>
+      `}
       </div>
 
       ${renderOrderView(density)}
@@ -568,11 +612,12 @@
 
     const updateCart = (screen, items) => {
       const totals = getOrderTotals(items);
-      screen.querySelector('[data-cart-count]').textContent = String(totals.count);
-      screen.querySelector('[data-cart-total]').textContent = formatMoney(totals.total);
-      const goToOrder = screen.querySelector('[data-go-to-order]');
-      goToOrder.disabled = totals.count === 0;
-      goToOrder.classList.toggle('rail-button--disabled', totals.count === 0);
+      screen.querySelectorAll('[data-cart-count]').forEach((count) => { count.textContent = String(totals.count); });
+      screen.querySelectorAll('[data-cart-total]').forEach((total) => { total.textContent = formatMoney(totals.total); });
+      screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
+        goToOrder.disabled = totals.count === 0;
+        goToOrder.classList.toggle('rail-button--disabled', totals.count === 0);
+      });
     };
 
     const refreshOrderView = (screen, items) => {
@@ -811,11 +856,13 @@
       const confirmedView = screen.querySelector('[data-confirmed-view]');
       let tipSelection = '0.22';
       let paymentChoice = null;
-      screen.querySelector('[data-go-to-order]').addEventListener('click', () => {
-        refreshOrderView(screen, cartItems);
-        menuView.hidden = true;
-        orderView.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+      screen.querySelectorAll('[data-go-to-order]').forEach((goToOrder) => {
+        goToOrder.addEventListener('click', () => {
+          refreshOrderView(screen, cartItems);
+          menuView.hidden = true;
+          orderView.hidden = false;
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        });
       });
       screen.querySelector('[data-order-back]').addEventListener('click', () => {
         orderView.hidden = true;
