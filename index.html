@@ -657,6 +657,7 @@
 
     const openDialog = (screen, item) => {
       const dialog = screen.querySelector('[data-item-dialog]');
+      const form = screen.querySelector('[data-item-form]');
       screen.querySelector('[data-dialog-item-name]').textContent = item.name;
       screen.querySelector('[data-dialog-item-description]').textContent = item.description;
       const category = getItemCategory(item.id);
