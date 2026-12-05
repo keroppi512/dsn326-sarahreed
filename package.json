@@ -5,6 +5,6 @@
   "description": "Rail design system starter — Heard Guest + Line. Plain HTML, CSS and vanilla JS.",
   "scripts": {
     "dev": "node server.mjs",
-    "build": "python3 -c \"from pathlib import Path; assert Path('index.html').is_file(); print('Static preview files are ready')\""
+    "build": "node -e \"const fs = require('fs'); if (!fs.existsSync('index.html')) process.exit(1); console.log('Static preview files are ready')\""
   }
 }
