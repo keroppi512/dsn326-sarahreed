@@ -742,7 +742,7 @@
 
       ${density === 'comfortable' ? `<nav class="rail-tabs rail-tabs--underline guest-menu-tabs" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>` : ''}
       <section>${renderCategoryPanels(density)}</section>
-      <div style="height: calc(var(--space-stack-md) * 2);" aria-hidden="true"></div>
+      <div data-menu-tail-space aria-hidden="true"></div>
 
       ${density === 'compact' ? '' : `
       <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
@@ -1057,9 +1057,17 @@
         }
       };
       const stickyBar = menuTabs.closest('header') || menuTabs;
+      const tailSpace = screen.querySelector('[data-menu-tail-space]');
       const applyPanelScrollMargin = () => {
-        const offset = `calc(${stickyBar.getBoundingClientRect().height}px + var(--space-inset-sm))`;
+        const headerHeight = stickyBar.getBoundingClientRect().height;
+        const offset = `calc(${headerHeight}px + var(--space-inset-sm))`;
         categoryPanels.forEach((panel) => { panel.style.scrollMarginTop = offset; });
+        tailSpace.style.height = '0px';
+        const lastPanel = categoryPanels[categoryPanels.length - 1];
+        const lastDocTop = lastPanel.getBoundingClientRect().top + window.scrollY;
+        const neededScroll = lastDocTop - (headerHeight + 8);
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        tailSpace.style.height = `${Math.max(0, Math.ceil(neededScroll - maxScroll))}px`;
       };
       applyPanelScrollMargin();
       window.addEventListener('resize', applyPanelScrollMargin);
@@ -1067,6 +1075,9 @@
       const unpinCategory = () => { pinnedCategory = null; };
       window.addEventListener('wheel', unpinCategory, { passive: true });
       window.addEventListener('touchmove', unpinCategory, { passive: true });
+      window.addEventListener('keydown', (event) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) unpinCategory();
+      });
       menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
           pinnedCategory = tab.dataset.categoryTab;
