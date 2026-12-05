@@ -189,6 +189,14 @@
       padding-top: var(--card-gap);
     }
 
+    .rail-card,
+    .rail-dialog,
+    .rail-input__field,
+    .rail-select__trigger,
+    .rail-select__dropdown {
+      background-color: var(--surface-default);
+    }
+
     .guest-price-rows .rail-card__meta > :last-child,
     .rail-card__meta.guest-price-rows > :last-child {
       margin-left: auto;
@@ -396,7 +404,7 @@
         </section>
         `}
 
-        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
             <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
@@ -446,7 +454,7 @@
           </div>
         </section>
 
-        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
             <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
@@ -507,7 +515,7 @@
             </section>
           </section>
 
-          <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+          <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
             <div class="rail-card__body">
               <div class="rail-card__meta guest-price-rows">
                 <span class="type-body">Total</span>
@@ -572,7 +580,7 @@
           </label>
         </section>
 
-        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
             <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
@@ -614,7 +622,7 @@
           </div>
         </section>
 
-        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+        <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
             <button class="rail-button rail-button--primary rail-button--full-width" type="button" data-start-new-order>Start a new order</button>
           </div>
@@ -806,7 +814,7 @@
       <div data-menu-tail-space aria-hidden="true"></div>
 
       ${density === 'compact' ? '' : `
-      <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
+      <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-default); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
         <div class="rail-card__body">
           <div class="rail-card__meta guest-price-rows">
             <span><strong data-cart-count>2</strong> items</span>
