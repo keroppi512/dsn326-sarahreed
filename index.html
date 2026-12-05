@@ -133,6 +133,15 @@
     .guest-settings-button--comfortable { top: var(--space-inset-sm); right: var(--space-inset-sm); }
     .guest-settings-button--compact { bottom: var(--space-inset-sm); left: var(--space-inset-sm); }
 
+    @media (max-width: 480px) {
+      #compact-screen .rail-dialog[data-item-dialog] {
+        width: calc(100% - 2 * var(--space-inset-sm));
+        max-width: none;
+        height: calc(100vh - 2 * var(--space-inset-sm));
+        max-height: calc(100vh - 2 * var(--space-inset-sm));
+      }
+    }
+
     .guest-fee-disclosure--disabled,
     .guest-fee-row--disabled {
       color: var(--text-disabled);
