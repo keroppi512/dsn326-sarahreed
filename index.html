@@ -153,6 +153,10 @@
       margin-inline: var(--card-padding);
     }
 
+    [data-tip-total-card] {
+      margin-top: var(--space-stack-md);
+    }
+
     .guest-payment-breakdown .rail-card__meta:last-child {
       border-top: 1px solid var(--border-default);
       padding-top: var(--card-gap);
@@ -449,7 +453,7 @@
           </header>`}
 
           <section class="rail-card__body">
-            <p class="type-body" style="margin: 0;">100% of your tip goes to the crew at Taquería La Brasa.</p>
+            <p class="type-caption" style="margin: 0;">100% of your tip goes to the crew at Taquería La Brasa.</p>
             <p class="type-label" style="margin: 0;">Tip amount</p>
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap-sm);">
               ${choices.map((choice) => `
