@@ -51,20 +51,21 @@
     }
 
     .guest-compact-menu-header__controls {
-      display: grid;
+      display: flex;
       grid-area: controls;
-      gap: var(--space-stack-sm);
-      justify-items: end;
+      align-items: center;
+      gap: var(--space-inline-md);
+      justify-content: flex-end;
       min-width: 0;
       width: 100%;
     }
 
     .guest-compact-menu-header__categories {
-      justify-self: end;
       overflow-x: auto;
       scrollbar-width: none;
       max-width: 100%;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .guest-compact-menu-header__categories::-webkit-scrollbar {
@@ -676,11 +677,11 @@
           <p class="type-body" style="margin: 0;">1841 Alum Rock Ave <span aria-hidden="true">&bull;</span> Pickup only</p>
         </div>
         <div class="guest-compact-menu-header__controls">
+          <nav class="rail-tabs rail-tabs--underline guest-compact-menu-header__categories" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
           <div class="guest-compact-menu-header__cart">
             <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled>Go to your order</button>
             <span class="rail-badge rail-badge--count guest-compact-menu-header__cart-count" data-cart-count aria-label="0 items in your order">0</span>
           </div>
-          <nav class="rail-tabs rail-tabs--underline guest-compact-menu-header__categories" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
         </div>
       </header>
       ` : `
