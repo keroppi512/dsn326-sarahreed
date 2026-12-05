@@ -143,6 +143,10 @@
       gap: var(--space-stack-md);
     }
 
+    .guest-order-count {
+      margin-top: calc(var(--space-stack-sm) - var(--space-stack-md));
+    }
+
     [data-screen="comfortable"] [data-order-view] {
       display: flex;
       flex-direction: column;
@@ -319,7 +323,7 @@
           <h1 class="type-display" style="margin: 0;">Your Order</h1>
         </header>`}
 
-        <section class="rail-card__body"${density === 'compact' ? ' style="grid-column: 1 / -1;"' : ''}>
+        <section class="rail-card__body guest-order-count"${density === 'compact' ? ' style="grid-column: 1 / -1;"' : ''}>
           <p class="type-body" style="margin: 0;"><span data-order-count>2</span> items</p>
         </section>
 
