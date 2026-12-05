@@ -1061,8 +1061,13 @@
       };
       applyPanelScrollMargin();
       window.addEventListener('resize', applyPanelScrollMargin);
+      let pinnedCategory = null;
+      const unpinCategory = () => { pinnedCategory = null; };
+      window.addEventListener('wheel', unpinCategory, { passive: true });
+      window.addEventListener('touchmove', unpinCategory, { passive: true });
       menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
+          pinnedCategory = tab.dataset.categoryTab;
           setActiveCategory(tab.dataset.categoryTab);
           screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
@@ -1072,6 +1077,7 @@
         if (menuView.hidden || screen.hidden || categoryScrollRaf) return;
         categoryScrollRaf = requestAnimationFrame(() => {
           categoryScrollRaf = null;
+          if (pinnedCategory) return;
           const barBottom = stickyBar.getBoundingClientRect().bottom;
           const jumpMargin = parseFloat(getComputedStyle(categoryPanels[0]).scrollMarginTop) || 0;
           let current = categoryPanels[0];
