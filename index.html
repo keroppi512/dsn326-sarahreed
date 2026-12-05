@@ -305,11 +305,11 @@
         <div style="grid-column: 2; display: grid; gap: var(--space-inline-md); align-content: start;">
           <section class="rail-card">
             <div class="rail-card__body">
-              <div class="rail-input">
-                <label class="rail-input__label" for="promo-code-${density}">Promo code</label>
-                <input class="rail-input__field" id="promo-code-${density}" type="text" placeholder="Enter a code">
-              </div>
-              <div class="rail-card__actions">
+              <div style="display: flex; gap: var(--space-gap-sm); align-items: flex-end;">
+                <div class="rail-input" style="flex: 1; min-width: 0;">
+                  <label class="rail-input__label" for="promo-code-${density}">Promo code</label>
+                  <input class="rail-input__field" id="promo-code-${density}" type="text" placeholder="Enter a code">
+                </div>
                 <button class="rail-button rail-button--secondary" type="button" data-apply-promo>Apply</button>
               </div>
             </div>
@@ -326,11 +326,11 @@
         ` : `
         <section class="rail-card">
           <div class="rail-card__body">
-            <div class="rail-input">
-              <label class="rail-input__label" for="promo-code-${density}">Promo code</label>
-              <input class="rail-input__field" id="promo-code-${density}" type="text" placeholder="Enter a code">
-            </div>
-            <div class="rail-card__actions">
+            <div style="display: flex; gap: var(--space-gap-sm); align-items: flex-end;">
+              <div class="rail-input" style="flex: 1; min-width: 0;">
+                <label class="rail-input__label" for="promo-code-${density}">Promo code</label>
+                <input class="rail-input__field" id="promo-code-${density}" type="text" placeholder="Enter a code">
+              </div>
               <button class="rail-button rail-button--secondary" type="button" data-apply-promo>Apply</button>
             </div>
           </div>
