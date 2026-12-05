@@ -144,7 +144,11 @@
     }
 
     .guest-order-count {
-      margin-top: calc(var(--space-stack-sm) - var(--space-stack-md));
+      margin-top: calc(var(--space-stack-md) * -1);
+    }
+
+    [data-screen="compact"] .guest-order-count {
+      margin-top: calc(var(--space-inline-md) * -1);
     }
 
     [data-screen="comfortable"] [data-order-view] {
