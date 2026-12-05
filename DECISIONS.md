@@ -140,4 +140,39 @@ My Week 6 Sessions:
 P1 - 11/30 @ 8pm  
 P2 - 11/31 @ 8pm
 
+# 11/30/26 - The Build
 
+I used Bolt to generate my build. 
+
+Context Pack: https://www.figma.com/design/rmy5VwKKT0Zn1andkPUctI/Context-Pack?node-id=1-9&t=oLxfRFbEfIora0ly-1  
+
+Unfortunately, I could not find the update code, so I could not update Rail.  
+
+One-shotting worked to get a screen up and running. It was not ideal for creating perfectly formatted flows, however it would get something started. I had to piecework to fine-tune the details. Spacing, alignment, most of it wasn't perfect at first. One-shotting prompts is a great way to get pen to paper, while piecework is often necessary for fine-tuning the results.
+
+Drift audit
+
+1:  
+What's different? - Background color is not the same as my design (surface/default), as it is the same as the cards on it.  
+Whose fault? - I did not specify for bolt to add the surface/default to the background.  
+What did you do? - I kept it this way. The borders around the cards provide differentiation between the cards and the background.  
+
+2:  
+What's different? - Order again layout is different, the button is underneath the previous order. 
+Whose fault? - I never prompted it to move the button, as I think it look fine.  
+What did you do? - Kept it. It looks fine and doesn't compromise the space too much. Besides, if a user wants to navigate faster, they can skip to sections with the tabs.
+
+3. 
+What's different? - Very small settings gear in the top corner. Click it to alter the percentage.
+Whose fault? - Me, I did not think about this feature until after I started building. I wanted a discreet way to test the math and the disclosure.  
+What did you do? - Kept of course, I implemented that on purpose.  
+
+4.  
+What's different? - Menu items are in a grid layout in compact, and the way the order review screen's layout looks.  
+Whose fault? - AI defaulted to this layout, however I did not correct it.  
+What did you do? - Kept it. I liked how it looked and preferred it to how I designed it in Figma.
+
+5.  
+What's different? - the "ready in about 20 mins" message is above the menu header.  
+Whose fault? - I never moved it after Bolt placed it there. I thought it was a fine placement.  
+What did you do? - Kept it, I think it makes sense to have it right under the Pickup text and the address.  
