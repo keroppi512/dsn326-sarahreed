@@ -14,10 +14,11 @@
 
 - **Hard constraint**: build only from `rail/components` and `rail/tokens.css` — no external colors, sizes, spacing, or ad-hoc styles.
 - **Color tokens**: Guest = paprika/gold palette; Line = dark cool-gray/indigo (unused for now).
+- **Surface backgrounds unified**: all base/structural surfaces — cards, dialogs, sticky footers, input fields, selectors — use `surface/default`. Raised or varied background tints are gone. Interactive/status backgrounds (buttons, selected states, hover, errors, success) are intentionally untouched so they retain meaning and contrast.
 - **Density is responsive, not manual**: layout chosen automatically from window width — phone below **768px**, tablet/laptop at 768px+ — re-evaluated live on resize (covers device rotation). All screens work in both layouts.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
-- **Dialog on phones**: the customization Dialog goes **nearly full-screen on phones** (form area scrolls independently; close/action controls stay visible/accessible). Desktop/tablet dialog behavior unchanged. Rationale: phone dialogs need more usable viewport space, not smaller controls — user found the compact phone dialog too cramped to navigate.
+- **Dialog on phones**: the customization Dialog goes **nearly full-screen on phones** (form area scrolls independently; close/action controls stay visible/accessible). Desktop/tablet dialog behavior unchanged. Rationale: phone dialogs need more usable viewport space, not smaller controls.
 - **Header convention**: one top header per step screen — no duplicated heading in the content area.
 - **Compact menu header layout**: restaurant details left-aligned; cart action upper-right with live item-count badge; category tabs right side beneath the cart button, interactive, wrapping (user dislikes visible overflow on category navigation).
 - **Cart button + tabs alignment**: tabs right-aligned with the "Go to your order" button immediately to their right; a bit of space below the button so it doesn't sit on the header underline. Header (incl. cart button) sticks on scroll.
@@ -55,3 +56,4 @@
 - Unresolved: whether compact layout should keep a sticky footer cart bar alongside the top-right cart button.
 - Open: whether fee percentage should persist across page reloads (currently session-only).
 - Open: whether other dialogs (beyond the customization dialog) should also go near full-screen on phones.
+- Open: whether any surfaces should regain distinct elevation tints later (currently flattened to `surface/default` by user request).
