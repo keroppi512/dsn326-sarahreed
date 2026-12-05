@@ -149,6 +149,15 @@
       gap: var(--space-stack-md);
     }
 
+    .guest-payment-breakdown {
+      margin-inline: var(--card-padding);
+    }
+
+    .guest-payment-breakdown .rail-card__meta:last-child {
+      border-top: 1px solid var(--border-default);
+      padding-top: var(--card-gap);
+    }
+
     .guest-price-rows .rail-card__meta > :last-child,
     .rail-card__meta.guest-price-rows > :last-child {
       margin-left: auto;
@@ -514,7 +523,7 @@
           </div>
         </section>
 
-        <section class="rail-card guest-price-rows">
+        <section class="rail-card guest-price-rows guest-payment-breakdown">
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-payment-subtotal>$8.75</span></div>
             ${renderFeeRow(items, feeRate, 'data-payment-service-fee')}
