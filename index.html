@@ -80,6 +80,23 @@
       scroll-margin-top: var(--tab-height);
     }
 
+    .guest-menu-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      overflow-x: auto;
+      background-color: var(--surface-default);
+      scrollbar-width: none;
+    }
+
+    .guest-menu-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .guest-menu-tabs .rail-tab {
+      flex: 0 0 auto;
+    }
+
     .guest-compact-menu-header__cart {
       align-self: end;
       justify-self: end;
@@ -1030,7 +1047,11 @@
           menuTabs.querySelectorAll('[data-category-tab]').forEach((item) => {
             item.classList.toggle('rail-tab--active', item === activeTab);
           });
-          if (scrollTabIntoView) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+          if (scrollTabIntoView && activeTab.offsetLeft < menuTabs.scrollLeft + menuTabs.clientWidth && activeTab.offsetLeft + activeTab.offsetWidth > menuTabs.scrollLeft + menuTabs.clientWidth) {
+            menuTabs.scrollTo({ left: activeTab.offsetLeft + activeTab.offsetWidth - menuTabs.clientWidth, behavior: 'smooth' });
+          } else if (scrollTabIntoView && activeTab.offsetLeft < menuTabs.scrollLeft) {
+            menuTabs.scrollTo({ left: activeTab.offsetLeft, behavior: 'smooth' });
+          }
         }
       };
       const stickyBar = menuTabs.closest('header') || menuTabs;
