@@ -714,6 +714,7 @@
 
       <nav class="rail-tabs rail-tabs--underline guest-menu-tabs" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
       <section>${renderCategoryPanels(density)}</section>
+      <div style="height: calc(var(--space-stack-md) * 2);" aria-hidden="true"></div>
 
       ${density === 'compact' ? '' : `
       <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
@@ -1035,6 +1036,8 @@
           categoryPanels.forEach((panel) => {
             if (panel.getBoundingClientRect().top <= barBottom + 2) current = panel;
           });
+          const scrollEnd = document.documentElement.scrollHeight - window.innerHeight;
+          if (scrollEnd > 0 && window.scrollY >= scrollEnd - 2) current = categoryPanels[categoryPanels.length - 1];
           if (current) setActiveCategory(current.dataset.categoryPanel);
         });
       }, { passive: true });
