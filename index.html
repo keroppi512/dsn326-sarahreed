@@ -143,6 +143,17 @@
       margin-left: auto;
       text-align: right;
     }
+
+    .rail-card:hover:not(.rail-card--disabled):not(.rail-card--loading) {
+      box-shadow: var(--elevation-1);
+      border-color: var(--border-default);
+    }
+
+    .rail-card[data-menu-item]:hover:not(.rail-card--disabled):not(.rail-card--loading),
+    .rail-card[data-tip-choice]:hover:not(.rail-card--disabled):not(.rail-card--loading) {
+      box-shadow: var(--elevation-2);
+      border-color: var(--border-strong);
+    }
   </style>
 </head>
 <body>
