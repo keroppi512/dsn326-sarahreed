@@ -135,14 +135,20 @@
 
     @media (max-width: 480px) {
       #compact-screen .rail-dialog[data-item-dialog] {
-        width: calc(100% - 2 * var(--space-inset-sm));
+        inset: var(--space-inset-sm);
+        width: auto;
         max-width: none;
-        height: calc(100vh - 2 * var(--space-inset-sm));
-        max-height: calc(100vh - 2 * var(--space-inset-sm));
+        height: auto;
+        max-height: none;
+        margin: 0;
+        transform: none;
+        animation: none;
       }
 
       #compact-screen .rail-dialog[data-item-dialog] .rail-dialog__body {
         min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
     }
 
