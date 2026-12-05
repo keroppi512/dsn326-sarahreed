@@ -1015,10 +1015,14 @@
       const menuView = screen.querySelector('[data-menu-view]');
       const menuTabs = screen.querySelector('[data-menu-tabs]');
       const categoryPanels = [...screen.querySelectorAll('[data-category-panel]')];
-      const setActiveCategory = (category) => {
-        menuTabs.querySelectorAll('[data-category-tab]').forEach((item) => {
-          item.classList.toggle('rail-tab--active', item.dataset.categoryTab === category);
-        });
+      const setActiveCategory = (category, scrollTabIntoView) => {
+        const activeTab = [...menuTabs.querySelectorAll('[data-category-tab]')].find((item) => item.dataset.categoryTab === category);
+        if (!activeTab || !activeTab.classList.contains('rail-tab--active')) {
+          menuTabs.querySelectorAll('[data-category-tab]').forEach((item) => {
+            item.classList.toggle('rail-tab--active', item === activeTab);
+          });
+          if (scrollTabIntoView) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
       };
       menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -1038,7 +1042,7 @@
           });
           const scrollEnd = document.documentElement.scrollHeight - window.innerHeight;
           if (scrollEnd > 0 && window.scrollY >= scrollEnd - 2) current = categoryPanels[categoryPanels.length - 1];
-          if (current) setActiveCategory(current.dataset.categoryPanel);
+          if (current) setActiveCategory(current.dataset.categoryPanel, true);
         });
       }, { passive: true });
       const orderView = screen.querySelector('[data-order-view]');
