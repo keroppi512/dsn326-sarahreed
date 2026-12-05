@@ -436,7 +436,7 @@
             </div>
           </section>
 
-          <section class="rail-card">
+          <section class="rail-card guest-price-rows" data-tip-total-card>
             <div class="rail-card__body">
               <div class="rail-card__meta">
                 <span class="type-body">Total</span>
@@ -844,6 +844,9 @@
       const baseTotal = getOrderTotals(items, feeRate).total;
       const customInput = tipView.querySelector('[data-custom-tip-input] input');
       const tipAmount = getTipAmount(screen, items, selection, feeRate);
+      const totalCard = tipView.querySelector('[data-tip-total-card]');
+      const firstChoice = tipView.querySelector('[data-tip-choice]');
+      if (totalCard && firstChoice) totalCard.style.width = `${firstChoice.getBoundingClientRect().width}px`;
       tipView.querySelectorAll('[data-tip-choice]').forEach((choice) => {
         const selected = choice.dataset.tipChoice === selection;
         choice.style.borderColor = selected ? 'var(--interactive-default)' : '';
