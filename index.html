@@ -551,11 +551,16 @@
       <button class="rail-tab${index === 0 ? ' rail-tab--active' : ''}" type="button" role="tab" aria-selected="${index === 0}" aria-controls="menu-panel-${category}" data-category-tab="${category}">${label}</button>
     `).join('');
 
+    const categorySubtext = {
+      tacos: 'Served on two corn tortillas unless you say otherwise.',
+      burritos: 'Bowls come in a compostable container. Burritos come wrapped in foil.'
+    };
+
     const renderCategoryPanels = (density) => Object.keys(categoryLabels).map((category, index) => `
       <div class="rail-tab-panel" id="menu-panel-${category}" role="tabpanel" aria-label="${categoryLabels[category]}"${index === 0 ? '' : ' hidden'}>
         <div class="rail-card__body">
           <h2 class="type-heading" style="margin: 0;">${categoryLabels[category]}</h2>
-          ${category === 'tacos' ? '<p class="type-body" style="margin: 0;">Served on two corn tortillas unless you say otherwise.</p>' : '<p class="type-body" style="margin: 0;">Made to order with fresh ingredients from La Brasa.</p>'}
+          ${categorySubtext[category] ? `<p class="type-body" style="margin: 0;">${categorySubtext[category]}</p>` : ''}
         </div>
         <div class="rail-card__body"${density === 'compact' ? ' style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap-sm);"' : ''}>${renderMenuCards(category, density)}</div>
       </div>
