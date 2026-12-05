@@ -65,7 +65,7 @@
       scrollbar-width: none;
       max-width: 100%;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 0 1 auto;
     }
 
     .guest-compact-menu-header__categories::-webkit-scrollbar {
@@ -81,8 +81,10 @@
     }
 
     .guest-compact-menu-header__cart {
+      align-self: end;
       justify-self: end;
       position: relative;
+      margin-bottom: var(--space-inset-sm);
     }
 
     .guest-compact-menu-header__cart .rail-button {
