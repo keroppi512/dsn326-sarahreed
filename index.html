@@ -1056,12 +1056,8 @@
       };
       const stickyBar = menuTabs.closest('header') || menuTabs;
       const applyPanelScrollMargin = () => {
-        const headerHeight = stickyBar.getBoundingClientRect().height;
-        const offset = `calc(${headerHeight}px + var(--space-inset-sm))`;
-        categoryPanels.forEach((panel) => {
-          panel.style.scrollMarginTop = offset;
-          panel.style.minHeight = `calc(100vh - ${headerHeight}px - var(--space-inset-md))`;
-        });
+        const offset = `calc(${stickyBar.getBoundingClientRect().height}px + var(--space-inset-sm))`;
+        categoryPanels.forEach((panel) => { panel.style.scrollMarginTop = offset; });
       };
       applyPanelScrollMargin();
       window.addEventListener('resize', applyPanelScrollMargin);
