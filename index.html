@@ -1033,13 +1033,17 @@
           if (scrollTabIntoView) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
         }
       };
+      const stickyBar = menuTabs.closest('header') || menuTabs;
+      const applyPanelScrollMargin = () => {
+        const offset = `calc(${stickyBar.getBoundingClientRect().height}px + var(--space-inset-sm))`;
+        categoryPanels.forEach((panel) => { panel.style.scrollMarginTop = offset; });
+      };
+      applyPanelScrollMargin();
+      window.addEventListener('resize', applyPanelScrollMargin);
       menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
           setActiveCategory(tab.dataset.categoryTab);
-          const panel = screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`);
-          const stickyBar = menuTabs.closest('header') || menuTabs;
-          panel.style.scrollMarginTop = `calc(${stickyBar.getBoundingClientRect().height}px + var(--space-inset-sm))`;
-          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
       let categoryScrollRaf = null;
@@ -1047,10 +1051,11 @@
         if (menuView.hidden || screen.hidden || categoryScrollRaf) return;
         categoryScrollRaf = requestAnimationFrame(() => {
           categoryScrollRaf = null;
-          const barBottom = menuTabs.getBoundingClientRect().bottom;
+          const barBottom = stickyBar.getBoundingClientRect().bottom;
+          const jumpMargin = parseFloat(getComputedStyle(categoryPanels[0]).scrollMarginTop) || 0;
           let current = categoryPanels[0];
           categoryPanels.forEach((panel) => {
-            if (panel.getBoundingClientRect().top <= barBottom + 2) current = panel;
+            if (panel.getBoundingClientRect().top <= barBottom + jumpMargin + 2) current = panel;
           });
           const scrollEnd = document.documentElement.scrollHeight - window.innerHeight;
           if (scrollEnd > 0 && window.scrollY >= scrollEnd - 2) current = categoryPanels[categoryPanels.length - 1];
