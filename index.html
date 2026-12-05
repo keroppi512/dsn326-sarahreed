@@ -105,6 +105,11 @@
     .guest-fee-row--disabled {
       color: var(--text-disabled);
     }
+
+    .guest-price-rows .rail-card__meta > :last-child {
+      margin-left: auto;
+      text-align: right;
+    }
   </style>
 </head>
 <body>
@@ -264,7 +269,7 @@
             </div>
           </section>
 
-          <section class="rail-card">
+          <section class="rail-card guest-price-rows">
             <div class="rail-card__body">
               <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-order-subtotal>$8.75</span></div>
               ${renderFeeRow(items, feeRate, 'data-order-service-fee')}
@@ -285,7 +290,7 @@
           </div>
         </section>
 
-        <section class="rail-card">
+        <section class="rail-card guest-price-rows">
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-order-subtotal>$8.75</span></div>
             ${renderFeeRow(items, feeRate, 'data-order-service-fee')}
@@ -296,7 +301,7 @@
 
         <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
-            <div class="rail-card__meta">
+            <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
               <strong class="type-mono" data-order-total>$10.61</strong>
             </div>
@@ -346,7 +351,7 @@
 
         <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
-            <div class="rail-card__meta">
+            <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
               <strong class="type-mono" data-pickup-total>$10.61</strong>
             </div>
@@ -408,7 +413,7 @@
 
           <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
             <div class="rail-card__body">
-              <div class="rail-card__meta">
+              <div class="rail-card__meta guest-price-rows">
                 <span class="type-body">Total</span>
                 <strong class="type-mono" data-tip-footer-total>$10.61</strong>
               </div>
@@ -453,7 +458,7 @@
           </div>
         </section>
 
-        <section class="rail-card">
+        <section class="rail-card guest-price-rows">
           <div class="rail-card__body">
             <div class="rail-card__meta"><span>Subtotal</span><span class="type-mono" data-payment-subtotal>$8.75</span></div>
             ${renderFeeRow(items, feeRate, 'data-payment-service-fee')}
@@ -473,7 +478,7 @@
 
         <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
           <div class="rail-card__body">
-            <div class="rail-card__meta">
+            <div class="rail-card__meta guest-price-rows">
               <span class="type-body">Total</span>
               <strong class="type-mono" data-payment-footer-total>$12.94</strong>
             </div>
