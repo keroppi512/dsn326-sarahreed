@@ -21,6 +21,7 @@
 - **Compact menu header layout**: restaurant details left-aligned; cart action upper-right with live item-count badge; category tabs right side beneath the cart button, interactive, wrapping (user dislikes visible overflow on category navigation).
 - **Item card price alignment**: prices right-aligned on the far edge of item cards, sharing a top line with the "Popular" tag when present, otherwise the item name. Both densities, menu and order review.
 - **Order review line pricing**: item cards show only the combined line price (e.g. "$8.50" for qty 2) — no parenthetical unit price; updates live with the stepper. Both densities.
+- **Breakdown/total price alignment**: all price amounts in breakdown cards (subtotal, service fee, tax, and every payment-screen row) right-aligned flush to the card's right edge, forming a uniform price column. The big **Total** in the sticky footer bar (cart, pickup, tip, payment screens) is also right-aligned. Applies in both layouts; values still update live.
 - **Payment options as buttons**: real Rail buttons with shared typography; selection state via primary brand fill; details folded into labels. "Place order" enables only after a method is selected.
 - **Non-interactive affordance rule**: order-progress tabs (Review Cart, Pickup Time, Add Tip, Payment) must not read as buttons — no hover state, neutral arrow cursor, active step keeps bold underline; status indicator only.
 - **Inline validation pattern**: design system error styling (red border + red helper line); descriptive, actionable, screen-reader-announced messages; errors clear once valid.
@@ -38,6 +39,7 @@
 - **Tip screen**: selectable amounts, custom entry, "No tip" option, live total updates.
 - **Payment screen**: Apple Pay, Visa ending 4471, new credit/debit card, cash at pickup.
 - **Confirmation screen**: freshly generated confirmation number (e.g. "LB-482913"), total paid, text-confirmation note. **"Start a new order"** empties the cart and resets the whole session across both layouts.
+- **Right-alignment implemented via scoped rules** pushing amounts to the card edge rather than left-packed gaps; footer totals handled separately from breakdown rows.
 
 ## Open questions & assumptions
 
