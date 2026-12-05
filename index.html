@@ -434,16 +434,15 @@
               <label class="rail-input__label" for="custom-tip-${density}">Custom tip amount</label>
               <input class="rail-input__field" id="custom-tip-${density}" type="number" min="0" step="0.01" placeholder="Enter an amount">
             </div>
-          </section>
-
-          <section class="rail-card guest-price-rows" data-tip-total-card>
-            <div class="rail-card__body">
-              <div class="rail-card__meta">
-                <span class="type-body">Total</span>
-                <strong class="type-mono" data-tip-total>$10.61</strong>
+            <section class="rail-card guest-price-rows" data-tip-total-card>
+              <div class="rail-card__body">
+                <div class="rail-card__meta">
+                  <span class="type-body">Total</span>
+                  <strong class="type-mono" data-tip-total>$10.61</strong>
+                </div>
+                <p class="type-body" style="margin: 0;">Includes fees, tax and tip.</p>
               </div>
-              <p class="type-body" style="margin: 0;">Includes fees, tax and tip.</p>
-            </div>
+            </section>
           </section>
 
           <footer class="rail-card" style="position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; background-color: var(--surface-raised); border-top: 1px solid var(--border-default); box-shadow: var(--elevation-2);">
@@ -844,9 +843,6 @@
       const baseTotal = getOrderTotals(items, feeRate).total;
       const customInput = tipView.querySelector('[data-custom-tip-input] input');
       const tipAmount = getTipAmount(screen, items, selection, feeRate);
-      const totalCard = tipView.querySelector('[data-tip-total-card]');
-      const choiceGrid = tipView.querySelector('[data-tip-choice]')?.parentElement;
-      if (totalCard && choiceGrid) totalCard.style.width = `${choiceGrid.getBoundingClientRect().width}px`;
       tipView.querySelectorAll('[data-tip-choice]').forEach((choice) => {
         const selected = choice.dataset.tipChoice === selection;
         choice.style.borderColor = selected ? 'var(--interactive-default)' : '';
