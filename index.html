@@ -35,6 +35,12 @@
       grid-template-areas: "info controls";
       gap: var(--space-inline-md);
       align-items: end;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background-color: var(--surface-default);
+      margin: 0 calc(var(--space-inset-lg) * -1);
+      padding: 0 var(--space-inset-lg);
     }
 
     .guest-compact-menu-header__info {
@@ -53,20 +59,20 @@
       width: 100%;
     }
 
-    .guest-menu-tabs {
-      position: sticky;
-      top: 0;
-      z-index: 15;
+    .guest-compact-menu-header__categories {
+      justify-self: stretch;
       overflow-x: auto;
-      background-color: var(--surface-default);
       scrollbar-width: none;
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
     }
 
-    .guest-menu-tabs::-webkit-scrollbar {
+    .guest-compact-menu-header__categories::-webkit-scrollbar {
       display: none;
     }
 
-    .guest-menu-tabs .rail-tab {
+    .guest-compact-menu-header__categories .rail-tab {
       flex: 0 0 auto;
     }
 
@@ -675,6 +681,7 @@
             <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled>Go to your order</button>
             <span class="rail-badge rail-badge--count guest-compact-menu-header__cart-count" data-cart-count aria-label="0 items in your order">0</span>
           </div>
+          <nav class="rail-tabs rail-tabs--underline guest-compact-menu-header__categories" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
         </div>
       </header>
       ` : `
@@ -712,7 +719,7 @@
         </div>
       </section>
 
-      <nav class="rail-tabs rail-tabs--underline guest-menu-tabs" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
+      ${density === 'comfortable' ? `<nav class="rail-tabs rail-tabs--underline guest-menu-tabs" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>` : ''}
       <section>${renderCategoryPanels(density)}</section>
       <div style="height: calc(var(--space-stack-md) * 2);" aria-hidden="true"></div>
 
@@ -1027,7 +1034,10 @@
       menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
           setActiveCategory(tab.dataset.categoryTab);
-          screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const panel = screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`);
+          const stickyBar = menuTabs.closest('header') || menuTabs;
+          panel.style.scrollMarginTop = `calc(${stickyBar.getBoundingClientRect().height}px + var(--space-inset-sm))`;
+          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
       let categoryScrollRaf = null;
