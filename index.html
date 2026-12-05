@@ -71,7 +71,7 @@
     }
 
     .rail-tab-panel {
-      scroll-margin-top: calc(var(--tab-height) + var(--space-inset-sm));
+      scroll-margin-top: var(--tab-height);
     }
 
     .guest-compact-menu-header__cart {
@@ -1033,7 +1033,7 @@
           const barBottom = menuTabs.getBoundingClientRect().bottom;
           let current = categoryPanels[0];
           categoryPanels.forEach((panel) => {
-            if (panel.getBoundingClientRect().top <= barBottom + 1) current = panel;
+            if (panel.getBoundingClientRect().top <= barBottom + 2) current = panel;
           });
           if (current) setActiveCategory(current.dataset.categoryPanel);
         });
