@@ -53,18 +53,25 @@
       width: 100%;
     }
 
-    .guest-compact-menu-header__categories {
-      justify-self: stretch;
-      flex-wrap: wrap;
-      max-width: 100%;
-      min-width: 0;
-      overflow: visible;
-      padding-block: var(--space-inset-sm);
-      width: 100%;
+    .guest-menu-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      overflow-x: auto;
+      background-color: var(--surface-default);
+      scrollbar-width: none;
     }
 
-    .guest-compact-menu-header__categories .rail-tab {
-      flex: 1 1 auto;
+    .guest-menu-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .guest-menu-tabs .rail-tab {
+      flex: 0 0 auto;
+    }
+
+    .rail-tab-panel {
+      scroll-margin-top: calc(var(--tab-height) + var(--space-inset-sm));
     }
 
     .guest-compact-menu-header__cart {
@@ -548,7 +555,7 @@
     `).join('');
 
     const renderCategoryTabs = () => Object.entries(categoryLabels).map(([category, label], index) => `
-      <button class="rail-tab${index === 0 ? ' rail-tab--active' : ''}" type="button" role="tab" aria-selected="${index === 0}" aria-controls="menu-panel-${category}" data-category-tab="${category}">${label}</button>
+      <button class="rail-tab${index === 0 ? ' rail-tab--active' : ''}" type="button" aria-controls="menu-panel-${category}" data-category-tab="${category}">${label}</button>
     `).join('');
 
     const categorySubtext = {
@@ -556,8 +563,8 @@
       burritos: 'Bowls come in a compostable container. Burritos come wrapped in foil.'
     };
 
-    const renderCategoryPanels = (density) => Object.keys(categoryLabels).map((category, index) => `
-      <div class="rail-tab-panel" id="menu-panel-${category}" role="tabpanel" aria-label="${categoryLabels[category]}"${index === 0 ? '' : ' hidden'}>
+    const renderCategoryPanels = (density) => Object.keys(categoryLabels).map((category) => `
+      <div class="rail-tab-panel" id="menu-panel-${category}" data-category-panel="${category}">
         <div class="rail-card__body">
           <h2 class="type-heading" style="margin: 0;">${categoryLabels[category]}</h2>
           ${categorySubtext[category] ? `<p class="type-body" style="margin: 0;">${categorySubtext[category]}</p>` : ''}
@@ -668,7 +675,6 @@
             <button class="rail-button rail-button--secondary" type="button" data-go-to-order disabled>Go to your order</button>
             <span class="rail-badge rail-badge--count guest-compact-menu-header__cart-count" data-cart-count aria-label="0 items in your order">0</span>
           </div>
-          <nav class="rail-tabs rail-tabs--underline guest-compact-menu-header__categories" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>
         </div>
       </header>
       ` : `
@@ -706,7 +712,7 @@
         </div>
       </section>
 
-      ${density === 'compact' ? '' : `<nav class="rail-tabs rail-tabs--underline" role="tablist" aria-label="Menu categories">${renderCategoryTabs()}</nav>`}
+      <nav class="rail-tabs rail-tabs--underline guest-menu-tabs" aria-label="Menu categories" data-menu-tabs>${renderCategoryTabs()}</nav>
       <section>${renderCategoryPanels(density)}</section>
 
       ${density === 'compact' ? '' : `
@@ -940,20 +946,6 @@
       const cartItems = shared.items;
       let currentItem = null;
 
-      screen.querySelectorAll('[data-category-tab]').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const category = tab.dataset.categoryTab;
-          screen.querySelectorAll('[data-category-tab]').forEach((item) => {
-            const selected = item === tab;
-            item.classList.toggle('rail-tab--active', selected);
-            item.setAttribute('aria-selected', String(selected));
-          });
-          screen.querySelectorAll('.rail-tab-panel').forEach((panel) => {
-            panel.hidden = panel.id !== `menu-panel-${category}`;
-          });
-        });
-      });
-
       screen.querySelectorAll('[data-menu-item]').forEach((card) => {
         const openItem = () => {
           currentItem = getMenuItem(card.dataset.menuItem);
@@ -1020,6 +1012,32 @@
       });
 
       const menuView = screen.querySelector('[data-menu-view]');
+      const menuTabs = screen.querySelector('[data-menu-tabs]');
+      const categoryPanels = [...screen.querySelectorAll('[data-category-panel]')];
+      const setActiveCategory = (category) => {
+        menuTabs.querySelectorAll('[data-category-tab]').forEach((item) => {
+          item.classList.toggle('rail-tab--active', item.dataset.categoryTab === category);
+        });
+      };
+      menuTabs.querySelectorAll('[data-category-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setActiveCategory(tab.dataset.categoryTab);
+          screen.querySelector(`[data-category-panel="${tab.dataset.categoryTab}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      let categoryScrollRaf = null;
+      window.addEventListener('scroll', () => {
+        if (menuView.hidden || screen.hidden || categoryScrollRaf) return;
+        categoryScrollRaf = requestAnimationFrame(() => {
+          categoryScrollRaf = null;
+          const barBottom = menuTabs.getBoundingClientRect().bottom;
+          let current = categoryPanels[0];
+          categoryPanels.forEach((panel) => {
+            if (panel.getBoundingClientRect().top <= barBottom + 1) current = panel;
+          });
+          if (current) setActiveCategory(current.dataset.categoryPanel);
+        });
+      }, { passive: true });
       const orderView = screen.querySelector('[data-order-view]');
       const pickupView = screen.querySelector('[data-pickup-view]');
       const tipView = screen.querySelector('[data-tip-view]');
