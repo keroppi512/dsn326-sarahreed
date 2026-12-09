@@ -92,3 +92,49 @@ The framed problem:
 Users who order for the first time or only once in a while do not have an understanding of where extra costs come from between the price listed on the menu and the total displayed with the cart. The itemized total being so far down in the order process fails to inform users on where their money is going until the transaction is nearly complete, leaving them in the dark. In my sessions, both participants didn't know why the prices of the items end up so high, and they didn't know what it was for until the very end. It violates the Visibility of System Status heuristic by keeping the true nature of the fees hidden until three taps after adding an item to cart.  
 
 Success Measure: No mention of prices within testing and no double takes at the amount being higher than the regular price. 
+
+## Sessions (Week 6)
+*These are the same participants from Week 2.*  
+
+### P1 — 2026-11-07, round [2/2]. 
+
+**Consent: Yes**  
+**Setup: Gave them a session of Heard Guest - on computer**  
+**Task 1: Started the order for family, adding items to the order with customizations - 2 minutes 45 seconds**  
+**Task 2: Goes to review order - 25 seconds**  
+**Task 3: Chose a pickup time. Entered phone number - 10 seconds**  
+**Task 4: Add a tip - 5 seconds**  
+**Task 5: Chose ideal payment method and submitted order - 10 seconds**  
+**Total time: 3:35**  
+
+### P2 — 2026-11-07, round [2/2]
+
+**Consent: Yes**  
+**Setup: Gave them a session of Heard Guest - on computer**    
+**Task 1: Started the order for family, adding items to the order with customizations - 2 minutes 55 seconds**  
+**Task 2: Goes to review order - 25 seconds**  
+**Task 3: Chose a pickup time. Entered phone number - 20 seconds**  
+**Task 4: Add a tip - 10 seconds**  
+**Task 5: Chose ideal payment method and submitted order - 15 seconds**  
+**Total time 4:05**  
+
+Success Measure: No mention of prices within testing and no double takes at the amount being higher than the regular price. 
+
+Results: Both participants mentioned that it is expensive, one being shocked that the service fee is so high. While my success measure did not get met, I do believe that this result has some merit. They were able to see clearly what the fees are and were able to recognize what they were, which leads me to believe there was some improvement in the build. They did not double take at it being higher, they instead understood where the extra cost was coming from, which led them to mention the fees. So, half of my measure was met.  
+
+Did I hit it? Partially - They mentioned the prices and fees being high, which fails the first part, however they were not shocked by it, rather noticing the service fee earlier. This made it a partial success.  
+
+### Confounds  
+
+1. Participants - I used the same 2 participants from the last round. The participants are similar in age, being in their early 50's, however P1 is more technically literate as he works with computers. P2 is less comfortable with computers and has more trouble navigating.  
+2. Synthetic Data - The pickup time is still the same stagnant screen as the previous flow, which makes that screen move quicker.
+3. Scope - There are 6 screens covered by the build, and I believe everything covered within the current version is covered within mine.  
+4. Missing business reality - Receipts, real text confirmations, dynamic changes in service fee percentage.
+5. Tester Expectations - They were forgiving about certain elements such as there being placeholders in certain places such as the pickup time.  
+6. Moderator effect - I tried my best to not have any effect on their testing, and tried to be objective. However they mostly already knew where to go from the other build test.  
+7. Different densities were tested - I used the comfortable density last time as that was the only density available to me for guest. This run, they used compact density on full screen. This made the test less fair as they were using two different contexts - one for mobile and one for computer.  
+8. Similarity in the runs - Both participants asked about hitting "order again", leading me to believe it should not have been as prominent as it was.  
+
+I believe part is the design, but there might be some elements of the results being affected by these confounds, particularly the change in device view and the fact these participants have gone through the flow before.  
+
+Framing sentence: Before this could ship, we'd need to run the program with multiple fresh, unfamiliar participants measuring how many drop off in the order and where they do so, if they choose to do so, and the result that would settle it is if it is lower than it was previously measured in the ticket, and if the spot is earlier than the final screen, showing that the fees themselves were the culprit rather than the surprise.
