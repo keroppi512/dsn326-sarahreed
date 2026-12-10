@@ -118,6 +118,11 @@ Success Measure: No mention of prices within testing and no double takes at the 
 **Task 5: Chose ideal payment method and submitted order - 15 seconds**  
 **Total time 4:05**  
 
+Notes:  
+- Both participants asked if they should hit "order again". This leads me to believe that the card is too prominent and makes users think this is what they have to pick.  
+- Both users wanted to know what the service fee was, telling me that clarification is necessary, perhaps in a tooltip?  
+- One person asked why the percentage was 12% and it was too high.  
+
 Success Measure: No mention of prices within testing and no double takes at the amount being higher than the regular price. 
 
 Results: Both participants mentioned that it is expensive, one being shocked that the service fee is so high. While my success measure did not get met, I do believe that this result has some merit. They were able to see clearly what the fees are and were able to recognize what they were, which leads me to believe there was some improvement in the build. They did not double take at it being higher, they instead understood where the extra cost was coming from, which led them to mention the fees. So, half of my measure was met.  
