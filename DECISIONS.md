@@ -175,4 +175,46 @@ What did you do? - Kept it. I liked how it looked and preferred it to how I desi
 5.  
 What's different? - the "ready in about 20 mins" message is above the menu header.  
 Whose fault? - I never moved it after Bolt placed it there. I thought it was a fine placement.  
-What did you do? - Kept it, I think it makes sense to have it right under the Pickup text and the address.  
+What did you do? - Kept it, I think it makes sense to have it right under the Pickup text and the address.
+
+
+# 12/9/2026 - Iterate and Propose  
+
+** Screenshots of the before and after will be provided in my Figma link  
+
+The 2 changes I made:  
+1. Made the order again card less prominent to eliminate confusion in customers. Both of my participants asked if they were supposed to click the button, which led me to conclude that the card was too in the customer's face.
+2. I added an info icon that the user can click within the cart breakdowns which shows a toast component explaining what the service fee goes towards. This will clear up any confusion.  
+
+What I decided to keep - The percentage remains at 12% for the sake of simplicity. It would be difficult to implement a way for the percentages to change dynamically, and it would require actual input from a real restaurant to make it happen authentically. Additionally, only one participant made mention of the percentage.  
+
+Original specifications used:  
+
+Tokens used:
+colors - surface/default (#faf9f7), surface/raised (#ffffff), surface/subtle (#f3f1ee), border/default (#ddd9d3), interactive/default (#c93d12), text/primary (#231f1c), text/secondary (#524c46), text/disabled (#a9a29a), text/error (#b91c1c), text/link (#a5300e)  
+text - type/caption/size (13px), type/label/size (14px), type/body/size (16px), type/heading/size (20px), type/display/size (32px)
+radius - radius/sm (6px), radius/md (12px)  
+misc - target/min (44px), target/comfortable (48px)  
+Components used: 
+Button, Stepper, Select, Checkbox, Card, Dialog, Toast, Tabs.  
+Screen:  
+Menu is shown to customer via cards. When customer interacts with the card, a dialog comes to customize the item. User then adds the item to cart. User presses a button to view their order. A service fee with a range of 0-12% is added to the order as it is made.
+
+
+Spec changes:
+
+"A service fee which could be anywhere between 0-12% (chosen by the restaurant) is added to the order as it is made."  
+This is an amendment that I am making to the original gap closure I implemented in the stranger test. I was not clear enough in my wording and wanted it to be read correctly.  
+
+"Cents must be included in the pricing, regardless of decimal count (formatted as $0.00)."  
+This is for uniformity between prices. Some prices are whole numbers and appear simply as $14 for example, while others are $14.50. I want to eliminate any inconsistencies within the build.
+
+"Special instructions input must be available in customization screen for dietary restrictions."  
+This was a glaring miss in the build, in my opinion. It makes it much less accessible for those with allergies or restrictions to not have this feature in the build. A user should be able to disclose any allergies for their own safety, and restrictions for their preference.  
+
+"The program should also cater to both desktop and mobile users."  
+Something that I want to implement to fulfill the need to fill both markets with the program. The app should be able to switch depending on the density.
+
+The build that I was presented appeared to be much more polished and closer to the Rail design system than it was originally. It read my service fee sentence properly this time and did not add a slider, instead using a fee in the number range as I intended. The prices are evenly formatted and look uniform. The special instructions is now an input box so the user can enter it freely. The app looks great in both portrait and landscape.  
+
+Comparison of builds are in the Figma link.
