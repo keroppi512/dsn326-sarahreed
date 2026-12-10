@@ -18,7 +18,7 @@
 - **Density is responsive**: phone below **768px**, tablet/laptop at 768px+, re-evaluated live on resize (covers rotation). All screens work in both layouts.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
-- **Dialog on phones**: customization Dialog goes **nearly full-screen on phones** (form scrolls independently; controls stay visible). Desktop/tablet unchanged. Rationale: phone dialogs need usable viewport space, not smaller controls.
+- **Dialog on phones**: customization Dialog goes **nearly full-screen on phones** (form scrolls independently; controls stay visible). Desktop/tablet unchanged.
 - **Header convention**: one top header per step screen — no duplicated heading in content.
 - **Compact menu header**: restaurant details left-aligned; cart action upper-right with live item-count badge; category tabs right side beneath it, interactive, wrapping (user dislikes visible overflow on category nav). Tabs right-aligned with the "Go to your order" button immediately right; space below so it doesn't sit on the header underline. Header (incl. cart button) sticks on scroll.
 - **Card content aligns with card header**: inner rows (e.g. promo input + Apply) share edges with the card heading.
@@ -31,10 +31,11 @@
 - **Inline validation pattern**: system error styling (red border + red helper line); descriptive, actionable, screen-reader-announced messages; errors clear once valid.
 - **Fee display**: service-fee line in cart breakdowns. At 0%: "$-.--" in disabled token; fee disclosure disappears from sticky cart bar. Nonzero fees render normally.
 - **Visual emphasis**: tertiary button variant is the low-emphasis action styling; user prefers secondary features visually quiet.
+- **Reorder card layout**: "Order again" link sits on the card's top row at the far right edge (next to the "Last order" tag), with no separate button row — card is compact with tighter padding in both layouts.
 
 ## Decisions, constraints & rationale
 
-- **Reorder card is de-emphasized both visually and physically**: "Order again" renders as a quiet tertiary text-style link (not outlined), and the **card itself is compact** — tighter internal padding, slightly smaller text, less spacing around the link — in both layouts. Behavior unchanged (still fills the order).
+- **De-emphasized reorder card**: "Order again" is a quiet tertiary text-style link placed inline at the far right of the card's top row; removing the button row keeps the card vertically compact. Behavior unchanged (fills the order).
 - **Shared session across layouts**: cart contents/quantities, current screen/step, tip (incl. "Custom"), payment choice, phone number, and fee percentage carry over across 768px.
 - **Dynamic service fee**: single shared fee percentage through all renderers; totals recalc live. Default 12%; resets on reload. Set via gear icon — **top-right in phone layout, bottom-left in tablet/laptop** — opening a settings Dialog with a 0–100 percentage input using standard error validation.
 - Screen 1 (menu): restaurant header, compact reorder card, scrollable menu cards with category tabs, customization Dialog (near full-screen on phones), sticky footer cart bar; compact layout uses top-right cart button + count badge.
