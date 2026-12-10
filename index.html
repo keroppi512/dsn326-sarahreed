@@ -1396,7 +1396,7 @@
 
       screen.querySelectorAll('[data-fee-info]').forEach((infoButton) => {
         infoButton.addEventListener('click', () => {
-          showToast(screen, `The service fee supports the crew and keeps pickup orders running. Your restaurant sets this percentage (${Math.round(shared.feeRate * 100)}% for now).`, 'info');
+          showToast(screen, 'This service fee helps support the crew and keep the restaurant going.', 'info');
         });
       });
 
