@@ -189,16 +189,6 @@
       gap: var(--space-gap-sm);
     }
 
-    .guest-reorder-card .rail-card__meta,
-    .guest-reorder-card .rail-card__description {
-      font-size: calc(var(--type-caption-size) * 0.92);
-      line-height: calc(var(--type-caption-line) * 0.92);
-    }
-
-    .guest-reorder-card .rail-card__actions {
-      padding: 0 var(--space-inset-md) var(--space-inset-sm);
-    }
-
     .guest-payment-breakdown .rail-card__meta:last-child {
       border-top: 1px solid var(--border-default);
       padding-top: var(--card-gap);
@@ -813,14 +803,12 @@
 
       <section class="rail-card guest-reorder-card">
         <div class="rail-card__body">
-          <div class="rail-card__meta">
+          <div class="rail-card__meta guest-price-rows">
             <span>Order again <span aria-hidden="true">&bull;</span> Thursday</span>
             <span class="rail-badge rail-badge--label rail-badge--success">Last order</span>
+            <button class="rail-button rail-button--tertiary" type="button" data-reorder>Order again</button>
           </div>
           <p class="rail-card__description">2&times; Al Pastor Taco <span aria-hidden="true">&bull;</span> Chips &amp; Guacamole <span aria-hidden="true">&bull;</span> Horchata</p>
-        </div>
-        <div class="rail-card__actions">
-          <button class="rail-button rail-button--tertiary" type="button" data-reorder>Order again</button>
         </div>
       </section>
 
