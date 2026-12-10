@@ -12,8 +12,9 @@
 
 ## Visual design & UX direction
 
-- **Hard constraint**: build only from `rail/components` and `rail/tokens.css` — no external colors, sizes, spacing, or ad-hoc styles.
+- **Hard constraint**: build only from `rail/components` and `rail/tokens.css` — no external colors, sizes, spacing, or ad-hoc styles. Token values themselves cannot be edited.
 - **Color tokens**: Guest = paprika/gold palette; Line = dark cool-gray/indigo (unused for now).
+- **Page vs card contrast**: in the Guest theme, `surface/default` is a warm off-white nearly identical to card white, so the **page background uses `surface/subtle`** (light warm gray, same token set) so white cards visibly stand out — both layouts. Cards use `surface/raised`.
 - **Surface backgrounds unified**: all base/structural surfaces (cards, dialogs, sticky footers, inputs, selectors) use `surface/default`. Interactive/status backgrounds (buttons, selected, hover, errors, success) keep their own tokens for meaning/contrast.
 - **Density is responsive**: phone below **768px**, tablet/laptop at 768px+, re-evaluated live on resize (covers rotation). All screens work in both layouts.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
@@ -35,6 +36,7 @@
 
 ## Decisions, constraints & rationale
 
+- **Page background choice**: cards remained white-on-white because Guest `surface/default` ≈ card white; fixed by using `surface/subtle` for the page background (tokens can't be edited, so a deeper in-system shade was chosen). Applies to both layouts.
 - **De-emphasized reorder card**: "Order again" is a quiet tertiary text-style link placed inline at the far right of the card's top row; removing the button row keeps the card vertically compact. Behavior unchanged (fills the order).
 - **Shared session across layouts**: cart contents/quantities, current screen/step, tip (incl. "Custom"), payment choice, phone number, and fee percentage carry over across 768px.
 - **Dynamic service fee**: single shared fee percentage through all renderers; totals recalc live. Default 12%; resets on reload. Set via gear icon — **top-right in phone layout, bottom-left in tablet/laptop** — opening a settings Dialog with a 0–100 percentage input using standard error validation.
@@ -58,4 +60,5 @@
 - Unresolved: whether compact layout should keep a sticky footer cart bar alongside the top-right cart button.
 - Open: whether fee percentage should persist across page reloads (currently session-only).
 - Open: whether other dialogs (beyond customization) should also go near full-screen on phones.
-- Open: whether any surfaces should regain distinct elevation tints later (currently flattened to `surface/default` by user request).
+- Open: whether other base surfaces (dialogs, sticky footers, inputs) should also shift off `surface/default` now that the page uses `surface/subtle`, and whether high-glare environment needs its own page-background handling.
+- Resolved: surfaces flattened to `surface/default` per earlier user request, but page background was subsequently moved to `surface/subtle` to restore card …
