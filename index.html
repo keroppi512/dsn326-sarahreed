@@ -157,6 +157,15 @@
       color: var(--text-disabled);
     }
 
+    .guest-fee-info {
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-size: var(--type-caption-size);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
     [data-order-items] {
       display: grid;
       gap: var(--space-stack-md);
@@ -316,7 +325,7 @@
 
     const renderFeeRow = (items, feeRate, amountSelector) => `
       <div class="rail-card__meta${feeRate > 0 ? '' : ' guest-fee-row--disabled'}">
-        <span data-fee-label>Service fee (${Math.round(feeRate * 100)}%)</span>
+        <span><span data-fee-label>Service fee (${Math.round(feeRate * 100)}%)</span> <button class="guest-fee-info" type="button" data-fee-info aria-label="What is the service fee for?">&#9432;</button></span>
         <span class="type-mono" ${amountSelector}>${feeRate > 0 ? formatMoney(getOrderTotals(items, feeRate).serviceFee) : '$-.--'}</span>
       </div>`;
 
@@ -968,11 +977,12 @@
       return digits.length === 10 && /^[2-9]/.test(digits);
     };
 
-    const showToast = (screen, message) => {
+    const showToast = (screen, message, variant = 'success') => {
+      const icons = { success: '&#10003;', error: '!', info: 'i', warning: '!' };
       const region = screen.querySelector('[data-toast-region]');
       region.innerHTML = `
-        <div class="rail-toast rail-toast--success" role="alert">
-          <div class="rail-toast__icon" aria-hidden="true">&#10003;</div>
+        <div class="rail-toast rail-toast--${variant}" role="alert">
+          <div class="rail-toast__icon" aria-hidden="true">${icons[variant] || icons.success}</div>
           <div class="rail-toast__content"><span class="rail-toast__message"></span></div>
           <button class="rail-toast__dismiss" type="button" aria-label="Dismiss notification">&times;</button>
         </div>
@@ -1383,6 +1393,12 @@
       refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
       refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
       setupSelects(screen);
+
+      screen.querySelectorAll('[data-fee-info]').forEach((infoButton) => {
+        infoButton.addEventListener('click', () => {
+          showToast(screen, `The service fee supports the crew and keeps pickup orders running. Your restaurant sets this percentage (${Math.round(shared.feeRate * 100)}% for now).`, 'info');
+        });
+      });
 
       const flowViewByKey = { menu: menuView, order: orderView, pickup: pickupView, tip: tipView, payment: paymentView, confirmed: confirmedView };
       return {
