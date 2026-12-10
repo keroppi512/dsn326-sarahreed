@@ -184,6 +184,21 @@
       margin-top: var(--space-stack-md);
     }
 
+    .guest-reorder-card .rail-card__body {
+      padding: var(--space-inset-sm) var(--space-inset-md);
+      gap: var(--space-gap-sm);
+    }
+
+    .guest-reorder-card .rail-card__meta,
+    .guest-reorder-card .rail-card__description {
+      font-size: calc(var(--type-caption-size) * 0.92);
+      line-height: calc(var(--type-caption-line) * 0.92);
+    }
+
+    .guest-reorder-card .rail-card__actions {
+      padding: 0 var(--space-inset-md) var(--space-inset-sm);
+    }
+
     .guest-payment-breakdown .rail-card__meta:last-child {
       border-top: 1px solid var(--border-default);
       padding-top: var(--card-gap);
@@ -796,7 +811,7 @@
       </section>
       `}
 
-      <section class="rail-card">
+      <section class="rail-card guest-reorder-card">
         <div class="rail-card__body">
           <div class="rail-card__meta">
             <span>Order again <span aria-hidden="true">&bull;</span> Thursday</span>
