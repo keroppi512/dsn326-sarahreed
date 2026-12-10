@@ -31,12 +31,14 @@
 - **Non-interactive affordance rule**: order-progress tabs must not read as buttons — no hover state, neutral arrow cursor, active step keeps bold underline.
 - **Inline validation pattern**: design system error styling (red border + red helper line); descriptive, actionable, screen-reader-announced messages; errors clear once valid.
 - **Fee breakdown display**: service-fee line in cart breakdowns. At 0% fee: amount shows "$-.--", fee line in disabled color token; fee disclosure on the sticky cart bar disappears entirely. Nonzero fees render normally.
+- **Visual emphasis**: the tertiary button variant is the system's low-emphasis action styling; user prefers secondary features kept visually quiet rather than competing with primary flows.
 
 ## Decisions, constraints & rationale
 
 - **Shared session across layouts**: cart contents/quantities, current screen/checkout step, tip selection (including "Custom"), payment choice, phone number, and fee percentage all carry over across 768px.
 - **Dynamic service fee**: single shared fee percentage threaded through all screen renderers; totals/fee lines recalculate live. Default 12%; resets on reload. Set via a gear icon — **top-right in phone layout, bottom-left in tablet/laptop layout** — opening a settings Dialog with a 0–100 percentage input using standard red error validation.
 - Screen 1 (menu): restaurant header, reorder card, scrollable menu cards with category tabs, customization Dialog (near full-screen on phones), sticky footer cart bar; compact layout uses top-right cart button + count badge.
+- **Reorder card is de-emphasized**: "Order again" renders as a quiet tertiary text-style button/link (not an outlined/bordered button) so the card reads as a subtle extra on the menu screen, both layouts; behavior unchanged.
 - **Cart line merging**: identical items combine into one cart line with the Stepper (capped at 10); repeat adds bump the existing line; "Order again" pre-fills merged quantities. Lines stay separate only when they genuinely differ.
 - **Drink size pattern**: 16 oz / 24 oz (+$1.25), driven dynamically from each item's base price.
 - **Order review**: step indicator, item cards with combined line pricing, promo area, subtotal/fees/tax/total, pickup-time button; backed by the shared real cart model (stepper removal at zero).
