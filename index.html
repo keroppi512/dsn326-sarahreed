@@ -445,13 +445,20 @@
 
         <section class="rail-card__body">
           <p class="type-label" style="margin: 0;">When do you want it?</p>
-          <div class="rail-select rail-select--disabled">
-            <button class="rail-select__trigger" type="button" disabled aria-disabled="true">
-              <span class="rail-select__value">As soon as possible (20 min)</span>
+          <div class="rail-select" data-pickup-select>
+            <button class="rail-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="rail-select__value" data-pickup-value>As soon as possible (20 min)</span>
               <span class="rail-select__chevron" aria-hidden="true">&#9662;</span>
             </button>
+            <ul class="rail-select__dropdown" role="listbox" aria-label="Pickup time">
+              <li class="rail-select__option rail-select__option--selected" role="option" aria-selected="true" data-value="As soon as possible (20 min)">As soon as possible (20 min)</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="In 30 minutes">In 30 minutes</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="In 1 hour">In 1 hour</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="Today at 5:30 PM">Today at 5:30 PM</li>
+              <li class="rail-select__option" role="option" aria-selected="false" data-value="Today at 6:00 PM">Today at 6:00 PM</li>
+            </ul>
           </div>
-          <p class="type-caption" style="margin: 0;">Choose a payment method to set a pickup time.</p>
+          <p class="type-caption" style="margin: 0;">Pickup times are estimates. We'll text you when your order is ready.</p>
         </section>
 
         <section class="rail-card__body">
@@ -863,7 +870,7 @@
 
     let syncAllScreens = null;
 
-    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '', feeRate: 0.12 };
+    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '', pickupTime: 'As soon as possible (20 min)', feeRate: 0.12 };
 
     document.querySelectorAll('[data-screen]').forEach((screen) => {
       screen.innerHTML = renderScreen(screen.dataset.screen, shared.items, shared.feeRate);
@@ -1023,11 +1030,11 @@
     };
 
     const setupSelects = (screen) => {
-      screen.querySelectorAll('[data-custom-select]').forEach((select) => {
+      screen.querySelectorAll('[data-custom-select], [data-pickup-select]').forEach((select) => {
         const trigger = select.querySelector('.rail-select__trigger');
         trigger.addEventListener('click', () => {
           const willOpen = !select.classList.contains('rail-select--open');
-          screen.querySelectorAll('[data-custom-select]').forEach((other) => other.classList.remove('rail-select--open'));
+          screen.querySelectorAll('[data-custom-select], [data-pickup-select]').forEach((other) => other.classList.remove('rail-select--open'));
           select.classList.toggle('rail-select--open', willOpen);
           trigger.setAttribute('aria-expanded', String(willOpen));
         });
@@ -1232,6 +1239,11 @@
       screen.querySelector('[data-tip-back]').addEventListener('click', () => {
         showFlowView(pickupView);
       });
+      pickupView.querySelector('[data-pickup-select]').addEventListener('click', (event) => {
+        const option = event.target.closest('.rail-select__option');
+        if (!option) return;
+        shared.pickupTime = option.dataset.value;
+      });
       screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
         showFlowView(paymentView);
@@ -1381,6 +1393,13 @@
           refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
           refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
           phoneInput.value = shared.phone;
+          const pickupSelect = pickupView.querySelector('[data-pickup-select]');
+          pickupSelect.querySelector('.rail-select__value').textContent = shared.pickupTime;
+          pickupSelect.querySelectorAll('.rail-select__option').forEach((option) => {
+            const isSelected = option.dataset.value === shared.pickupTime;
+            option.classList.toggle('rail-select__option--selected', isSelected);
+            option.setAttribute('aria-selected', String(isSelected));
+          });
           showFlowView(flowViewByKey[shared.view] || menuView);
         }
       };
