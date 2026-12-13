@@ -17,6 +17,7 @@ const contentTypes = {
 
 const injectSupabaseConfig = async (filePath) => {
   let html = await readFile(filePath, 'utf8');
+  html = html.replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', '/vendor/supabase.js');
   if (!html.includes('/*@SUPABASE_CONFIG@*/undefined')) return html;
   const env = {};
   try {

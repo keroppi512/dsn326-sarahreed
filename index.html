@@ -258,7 +258,7 @@
       const sentSteps = new Set();
       let lastRow = null;
 
-      const client = SUPABASE_CONFIG
+      const client = (SUPABASE_CONFIG && window.supabase && window.supabase.createClient)
         ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
         : null;
 

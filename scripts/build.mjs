@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const outputDirectory = 'dist';
 
 mkdirSync(outputDirectory, { recursive: true });
+cpSync('vendor', `${outputDirectory}/vendor`, { recursive: true, force: true });
 
 const env = {};
 try {
@@ -18,6 +19,7 @@ const config = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY
 
 let html = readFileSync('index.html', 'utf8');
 html = html.replace('/*@SUPABASE_CONFIG@*/undefined', config);
+html = html.replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', './vendor/supabase.js');
 
 writeFileSync(`${outputDirectory}/index.html`, html);
 cpSync('rail', `${outputDirectory}/rail`, { recursive: true, force: true });
