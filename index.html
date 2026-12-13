@@ -244,6 +244,64 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_CONFIG = /*@SUPABASE_CONFIG@*/undefined;
+    const checkoutTracker = (() => {
+      let sessionKey = window.sessionStorage.getItem('checkout-session-key');
+      if (!sessionKey) {
+        sessionKey = `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        window.sessionStorage.setItem('checkout-session-key', sessionKey);
+      }
+
+      const STEP_ORDER = ['menu', 'order', 'pickup', 'tip', 'payment', 'confirmed'];
+      const sentSteps = new Set();
+      let lastRow = null;
+
+      const client = SUPABASE_CONFIG
+        ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+        : null;
+
+      const recordAbandon = () => {
+        if (!client || !lastRow || lastRow.abandoned) return;
+        lastRow.abandoned = true;
+        client.from('checkout_events').update({ abandoned: true }).eq('id', lastRow.id)
+          .then(() => { lastRow = null; })
+          .catch(() => {});
+      };
+
+      const trackStep = (step) => {
+        if (!client || !STEP_ORDER.includes(step) || sentSteps.has(step)) return;
+        sentSteps.add(step);
+        recordAbandon();
+        client.from('checkout_events').insert({ session_id: sessionKey, step }).select()
+          .then(({ data }) => {
+            if (data && data[0]) lastRow = step === 'confirmed' ? null : data[0];
+          })
+          .catch(() => {});
+      };
+
+      const startNewSession = () => {
+        recordAbandon();
+        sentSteps.clear();
+        window.sessionStorage.removeItem('checkout-session-key');
+        sessionKey = `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        window.sessionStorage.setItem('checkout-session-key', sessionKey);
+        trackStep('menu');
+      };
+
+      window.addEventListener('pagehide', recordAbandon);
+
+      const loadFunnel = async () => {
+        if (!client) return null;
+        const { data, error } = await client.from('checkout_events').select('session_id, step, abandoned');
+        if (error) return null;
+        return data;
+      };
+
+      return { trackStep, loadFunnel, startNewSession, sessionKey, STEP_ORDER, get enabled() { return Boolean(client); } };
+    })();
+  </script>
   <script>
     const menuData = {
       tacos: [
@@ -867,6 +925,12 @@
             <input class="rail-input__field" id="fee-rate-${density}" type="number" inputmode="numeric" min="0" max="100" step="1" value="${Math.round(feeRate * 100)}" data-fee-rate-input>
             <span class="rail-input__helper">Whole numbers from 0 to 100.</span>
           </div>
+          <div class="rail-input" style="margin-top: var(--card-gap);">
+            <span class="rail-input__label">Where orders drop off</span>
+            <div data-funnel-readout style="display: grid; gap: var(--space-gap-sm);">
+              <p class="type-caption" style="margin: 0;">Loading…</p>
+            </div>
+          </div>
         </div>
         <div class="rail-dialog__footer">
           <button class="rail-dialog__btn rail-dialog__btn--secondary" type="button" data-fee-cancel>Cancel</button>
@@ -1200,10 +1264,14 @@
       const paymentView = screen.querySelector('[data-payment-view]');
       const confirmedView = screen.querySelector('[data-confirmed-view]');
       const flowViews = [[menuView, 'menu'], [orderView, 'order'], [pickupView, 'pickup'], [tipView, 'tip'], [paymentView, 'payment'], [confirmedView, 'confirmed']];
+      const STEP_LABELS = { menu: 'Menu', order: 'Your order', pickup: 'Pickup time', tip: 'Add a tip', payment: 'Payment', confirmed: 'Order placed' };
       const showFlowView = (activeView) => {
         flowViews.forEach(([view, key]) => {
           view.hidden = view !== activeView;
-          if (view === activeView) shared.view = key;
+          if (view === activeView) {
+            shared.view = key;
+            checkoutTracker.trackStep(key);
+          }
         });
         window.scrollTo({ top: 0, behavior: 'auto' });
       };
@@ -1268,6 +1336,7 @@
         showFlowView(confirmedView);
       });
       confirmedView.querySelector('[data-start-new-order]').addEventListener('click', () => {
+        checkoutTracker.startNewSession();
         cartItems.length = 0;
         paymentChoice = null;
         shared.paymentChoice = null;
@@ -1356,9 +1425,43 @@
       const feeBackdrop = screen.querySelector('[data-fee-backdrop]');
       const feeInput = feeDialog.querySelector('[data-fee-rate-input]');
       const feeHelper = feeDialog.querySelector('.rail-input__helper');
+      const funnelReadout = feeDialog.querySelector('[data-funnel-readout]');
       const closeFeeDialog = () => {
         feeDialog.removeAttribute('open');
         feeBackdrop.hidden = true;
+      };
+      const renderFunnel = (rows) => {
+        if (!rows) {
+          funnelReadout.innerHTML = '<p class="type-caption" style="margin: 0;">Tracking isn\'t connected, so drop-off can\'t be measured yet.</p>';
+          return;
+        }
+        if (rows.length === 0) {
+          funnelReadout.innerHTML = '<p class="type-caption" style="margin: 0;">No visits recorded yet. Walk through the order flow and reopen this dialog.</p>';
+          return;
+        }
+        const deepest = new Map();
+        rows.forEach((row) => {
+          const current = deepest.get(row.session_id);
+          if (!current || STEP_ORDER.indexOf(row.step) > STEP_ORDER.indexOf(current)) deepest.set(row.session_id, row.step);
+        });
+        const reached = STEP_ORDER.map((step) => rows.filter((row) => row.step === step).length);
+        const sessions = deepest.size;
+        const completed = [...deepest.values()].filter((step) => step === 'confirmed').length;
+        funnelReadout.innerHTML = STEP_ORDER.map((step, index) => {
+          const droppedHere = index === 0 ? 0 : reached[index - 1] - reached[index];
+          return `<div class="rail-card__meta" style="gap: var(--space-inline-sm);">
+            <span class="type-body">${STEP_LABELS[step]}</span>
+            <span class="type-caption" style="margin-left: auto;">${reached[index]} of ${sessions} reached${droppedHere > 0 ? ` &bull; ${droppedHere} left here` : ''}</span>
+          </div>`;
+        }).join('') + `<p class="type-caption" style="margin: 0;">${completed} of ${sessions} sessions placed an order${sessions - completed > 0 ? `; ${sessions - completed} abandoned along the way` : ''}.</p>`;
+      };
+      const loadFunnel = () => {
+        if (!checkoutTracker.enabled) {
+          renderFunnel(null);
+          return;
+        }
+        renderFunnel([]);
+        checkoutTracker.loadFunnel().then((rows) => renderFunnel(rows)).catch(() => renderFunnel(null));
       };
       screen.querySelector('[data-fee-settings-button]').addEventListener('click', () => {
         feeInput.value = String(Math.round(shared.feeRate * 100));
@@ -1368,6 +1471,7 @@
         feeBackdrop.hidden = false;
         feeDialog.setAttribute('open', '');
         feeInput.focus();
+        loadFunnel();
       });
       screen.querySelector('[data-fee-dialog-close]').addEventListener('click', closeFeeDialog);
       screen.querySelector('[data-fee-cancel]').addEventListener('click', closeFeeDialog);

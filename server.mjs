@@ -15,6 +15,23 @@ const contentTypes = {
   '.jpeg': 'image/jpeg'
 };
 
+const injectSupabaseConfig = async (filePath) => {
+  let html = await readFile(filePath, 'utf8');
+  if (!html.includes('/*@SUPABASE_CONFIG@*/undefined')) return html;
+  const env = {};
+  try {
+    const raw = await readFile(join(root, '.env'), 'utf8');
+    for (const line of raw.split('\n')) {
+      const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (match) env[match[1]] = match[2].replace(/^["']|["']$/g, '');
+    }
+  } catch {}
+  const config = env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY
+    ? JSON.stringify({ url: env.VITE_SUPABASE_URL, anonKey: env.VITE_SUPABASE_ANON_KEY })
+    : 'undefined';
+  return html.replace('/*@SUPABASE_CONFIG@*/undefined', config);
+};
+
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url || '/', 'http://localhost').pathname);
@@ -27,9 +44,12 @@ createServer(async (request, response) => {
       return;
     }
 
-    const file = await readFile(join(root, relativePath));
+    const isHtml = extname(requestedPath) === '.html';
+    const body = isHtml
+      ? await injectSupabaseConfig(requestedPath)
+      : await readFile(requestedPath);
     response.writeHead(200, { 'Content-Type': contentTypes[extname(requestedPath)] || 'application/octet-stream' });
-    response.end(file);
+    response.end(body);
   } catch {
     response.writeHead(404);
     response.end('Not found');
