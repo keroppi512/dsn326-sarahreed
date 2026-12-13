@@ -107,7 +107,7 @@ Success Measure: No mention of prices within testing and no double takes at the 
 **Task 5: Chose ideal payment method and submitted order - 10 seconds**  
 **Total time: 3:35**  
 
-### P2 — 2026-11-07, round [2/2]
+### P2 — 2026-12-9, round [2/2]
 
 **Consent: Yes**  
 **Setup: Gave them a session of Heard Guest - on computer**    
