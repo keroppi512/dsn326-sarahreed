@@ -1265,6 +1265,7 @@
       const confirmedView = screen.querySelector('[data-confirmed-view]');
       const flowViews = [[menuView, 'menu'], [orderView, 'order'], [pickupView, 'pickup'], [tipView, 'tip'], [paymentView, 'payment'], [confirmedView, 'confirmed']];
       const STEP_LABELS = { menu: 'Menu', order: 'Your order', pickup: 'Pickup time', tip: 'Add a tip', payment: 'Payment', confirmed: 'Order placed' };
+      const STEP_ORDER = checkoutTracker.STEP_ORDER;
       const showFlowView = (activeView) => {
         flowViews.forEach(([view, key]) => {
           view.hidden = view !== activeView;
