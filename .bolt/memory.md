@@ -41,13 +41,15 @@
 - Pickup-time screen: readiness estimate, phone field with **blocking validation** before tip (exactly 10 digits, flexible formats, rejects leading 0/1 area codes).
 - Tip screen: selectable amounts, custom entry, "No tip", live totals. Payment: Apple Pay, Visa ending 4471, new card, cash.
 - Confirmation: generated number (e.g. "LB-482913"), total paid, text-confirmation note. "Start a new order" resets session and starts a **new tracking session**.
-- **Abandonment tracking (Supabase)**: user-requested measurement of transaction abandonment. Every step arrival is recorded under an anonymous session id; leaving before completion marks the last step abandoned. Funnel report surfaced in the gear-icon settings dialog. Env keys injected into the page at serve/build time (dev server + build); tracker exposes `STEP_ORDER` for the dialog render; "Start a new order" triggers `startNewSession`. Multiple build-mangling issues during integration were repaired to keep the tracker as a single clean script block.
+- **Abandonment tracking (Supabase)**: user-requested measurement of transaction abandonment. Every step arrival is recorded under an anonymous session id; leaving before completion marks the last step abandoned. Funnel report surfaced in the gear-icon settings dialog. Env keys injected into the page at serve/build time (dev server + build); tracker exposes `STEP_ORDER` for the dialog render; "Start a new order" triggers `startNewSession`.
+- **Tracking reliability fix**: the Supabase client library was originally loaded from a public CDN (cdn.jsdelivr.net); CDN unreachability could silently disable tracking and show "not connected". Library is now **bundled with the app** (removed external script tag; kept config injection) in both dev server and build, plus a guard so library failure can never crash the page. Verified DB read works and data exists; requires republish to take effect on the live site.
 - Alignment achieved via scoped rules pushing amounts to card edges, not left-packed gaps.
 
 ## Open questions & assumptions
 
 - Restaurant identity, real menu data source, fee/price specifics are placeholders; fee eventually restaurant-configurable.
 - Promo code behavior not yet defined — UI area exists only.
-- Pickup-time options, readiness estimate, payment methods, confirmation number/text are placeholders; no real backend beyond the new Supabase tracking.
+- Pickup-time options, readiness estimate, payment methods, confirmation number/text are placeholders; no real backend beyond the Supabase tracking.
 - Unresolved: whether compact layout keeps sticky footer cart bar alongside top-right cart button.
 - Open: fee persistence across reloads (currently session-only); other dialogs going near full-screen on phones; high-glare page-background handling.
+- Awaiting user confirmation that tracking works after republish; if "not connected" persists, suspect browser-level blocking (e.g. privacy extension on the Supabase domain).
