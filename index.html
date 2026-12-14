@@ -1072,6 +1072,9 @@
       orderView.querySelector('[data-order-service-fee]').textContent = feeRate > 0 ? formatMoney(totals.serviceFee) : '$-.--';
       orderView.querySelector('[data-order-tax]').textContent = formatMoney(totals.tax);
       orderView.querySelector('[data-order-total]').textContent = formatMoney(totals.total);
+      const choosePickup = orderView.querySelector('[data-choose-pickup]');
+      choosePickup.disabled = totals.count === 0;
+      choosePickup.classList.toggle('rail-button--disabled', totals.count === 0);
     };
 
     const refreshPickupView = (screen, items, feeRate) => {
@@ -1482,7 +1485,7 @@
         refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
         persistOrder();
       });
-      tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', () => {
+      tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', (event) => {
         if (tipSelection === 'custom') {
           shared.customTip = event.target.value === '' ? '' : Math.max(0, Number(event.target.value) || 0);
           refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
