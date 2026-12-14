@@ -968,7 +968,74 @@
 
     let syncAllScreens = null;
 
-    const shared = { items: getInitialCartItems(), tipSelection: '0.22', paymentChoice: null, view: 'menu', phone: '', pickupTime: 'As soon as possible (20 min)', feeRate: 0.12 };
+    const shared = { items: getInitialCartItems(), tipSelection: '0.22', customTip: '', paymentChoice: null, view: 'menu', phone: '', pickupTime: 'As soon as possible (20 min)', feeRate: 0.12 };
+
+    const ORDER_STORAGE_KEY = 'guest-order-in-progress';
+    const TIP_KEYS = ['0.18', '0.20', '0.22', '0.25', 'custom', '0'];
+    const PAYMENT_KEYS = ['apple-pay', 'saved-card', 'new-card', 'cash'];
+    const VIEW_KEYS = ['menu', 'order', 'pickup', 'tip', 'payment', 'confirmed'];
+    const loadSavedOrder = () => {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(ORDER_STORAGE_KEY) || 'null');
+        if (!saved || typeof saved !== 'object') return null;
+        const items = Array.isArray(saved.items)
+          ? saved.items
+            .filter((item) => item && typeof item.id === 'string' && getMenuItem(item.id) && Number.isFinite(item.quantity))
+            .map((item) => ({
+              ...getMenuItem(item.id),
+              price: Number(item.price) || getMenuItem(item.id).price,
+              name: String(item.name),
+              quantity: Math.min(10, Math.max(1, Math.round(item.quantity))),
+              specialInstructions: typeof item.specialInstructions === 'string' ? item.specialInstructions.slice(0, 160) : ''
+            }))
+          : [];
+        return {
+          items,
+          tipSelection: TIP_KEYS.includes(saved.tipSelection) ? saved.tipSelection : '0.22',
+          customTip: Number.isFinite(Number(saved.customTip)) && saved.customTip !== '' && Number(saved.customTip) >= 0 ? Number(saved.customTip) : '',
+          paymentChoice: PAYMENT_KEYS.includes(saved.paymentChoice) ? saved.paymentChoice : null,
+          view: saved.view === 'confirmed' || !items.length ? 'menu' : (VIEW_KEYS.includes(saved.view) ? saved.view : 'menu'),
+          phone: typeof saved.phone === 'string' ? saved.phone.slice(0, 20) : '',
+          pickupTime: typeof saved.pickupTime === 'string' && saved.pickupTime ? saved.pickupTime.slice(0, 60) : 'As soon as possible (20 min)',
+          feeRate: Number.isFinite(Number(saved.feeRate)) && Number(saved.feeRate) >= 0 && Number(saved.feeRate) <= 0.18 ? Number(saved.feeRate) : 0.12
+        };
+      } catch {
+        return null;
+      }
+    };
+    let persistTimer = null;
+    const persistOrder = () => {
+      window.clearTimeout(persistTimer);
+      persistTimer = window.setTimeout(() => {
+        try {
+          window.localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({
+            items: shared.items,
+            tipSelection: shared.tipSelection,
+            customTip: shared.customTip,
+            paymentChoice: shared.paymentChoice,
+            view: shared.view,
+            phone: shared.phone,
+            pickupTime: shared.pickupTime,
+            feeRate: shared.feeRate
+          }));
+        } catch {}
+      }, 200);
+    };
+    const clearSavedOrder = () => {
+      window.clearTimeout(persistTimer);
+      try { window.localStorage.removeItem(ORDER_STORAGE_KEY); } catch {}
+    };
+    const savedOrder = loadSavedOrder();
+    if (savedOrder) {
+      shared.items = savedOrder.items;
+      shared.tipSelection = savedOrder.tipSelection;
+      shared.customTip = savedOrder.customTip;
+      shared.paymentChoice = savedOrder.paymentChoice;
+      shared.view = savedOrder.view;
+      shared.phone = savedOrder.phone;
+      shared.pickupTime = savedOrder.pickupTime;
+      shared.feeRate = savedOrder.feeRate;
+    }
 
     document.querySelectorAll('[data-screen]').forEach((screen) => {
       screen.innerHTML = renderScreen(screen.dataset.screen, shared.items, shared.feeRate);
@@ -1015,7 +1082,7 @@
     const getTipAmount = (screen, items, selection, feeRate) => {
       const baseTotal = getOrderTotals(items, feeRate).total;
       const customInput = screen.querySelector('[data-custom-tip-input] input');
-      if (selection === 'custom') return Math.round(Number(customInput.value || 0) * 100) / 100;
+      if (selection === 'custom') return Math.round((shared.customTip !== '' ? Number(shared.customTip) : Number(customInput.value || 0)) * 100) / 100;
       return Math.round(baseTotal * Number(selection) * 100) / 100;
     };
 
@@ -1207,6 +1274,7 @@
         refreshOrderView(screen, cartItems, shared.feeRate);
         closeDialog(screen);
         showToast(screen, `${quantity} ${currentItem.name}${quantity === 1 ? '' : 's'} added to your order.`);
+        persistOrder();
       };
 
       screen.querySelector('[data-add-to-cart]').addEventListener('click', addToCart);
@@ -1219,6 +1287,7 @@
         updateCart(screen, cartItems, shared.feeRate);
         refreshOrderView(screen, cartItems, shared.feeRate);
         showToast(screen, 'Your last order was added to the cart.');
+        persistOrder();
       });
 
       const menuView = screen.querySelector('[data-menu-view]');
@@ -1327,6 +1396,7 @@
       phoneInput.addEventListener('input', () => {
         shared.phone = phoneInput.value;
         if (phoneField.classList.contains('rail-input--error') && isValidPhone(phoneInput.value)) setPhoneError('');
+        persistOrder();
       });
       screen.querySelector('[data-add-tip]').addEventListener('click', () => {
         if (!isValidPhone(phoneInput.value)) {
@@ -1347,6 +1417,7 @@
         const option = event.target.closest('.rail-select__option');
         if (!option) return;
         shared.pickupTime = option.dataset.value;
+        persistOrder();
       });
       screen.querySelector('[data-go-to-payment]').addEventListener('click', () => {
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
@@ -1362,6 +1433,7 @@
         showFlowView(confirmedView);
       });
       confirmedView.querySelector('[data-start-new-order]').addEventListener('click', () => {
+        clearSavedOrder();
         checkoutTracker.startNewSession();
         cartItems.length = 0;
         paymentChoice = null;
@@ -1380,6 +1452,7 @@
         paymentChoice = choice.dataset.paymentChoice;
         shared.paymentChoice = paymentChoice;
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
+        persistOrder();
       });
       paymentView.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -1389,6 +1462,7 @@
         paymentChoice = choice.dataset.paymentChoice;
         shared.paymentChoice = paymentChoice;
         refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
+        persistOrder();
       });
       tipView.addEventListener('click', (event) => {
         const choice = event.target.closest('[data-tip-choice]');
@@ -1396,6 +1470,7 @@
         tipSelection = choice.dataset.tipChoice;
         shared.tipSelection = tipSelection;
         refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+        persistOrder();
       });
       tipView.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -1405,9 +1480,14 @@
         tipSelection = choice.dataset.tipChoice;
         shared.tipSelection = tipSelection;
         refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+        persistOrder();
       });
       tipView.querySelector('[data-custom-tip-input] input').addEventListener('input', () => {
-        if (tipSelection === 'custom') refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+        if (tipSelection === 'custom') {
+          shared.customTip = event.target.value === '' ? '' : Math.max(0, Number(event.target.value) || 0);
+          refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
+          persistOrder();
+        }
       });
 
       orderView.addEventListener('click', (event) => {
@@ -1437,11 +1517,13 @@
         }
         updateCart(screen, cartItems, shared.feeRate);
         refreshOrderView(screen, cartItems, shared.feeRate);
+        persistOrder();
       });
       orderView.addEventListener('input', (event) => {
         if (!event.target.matches('[data-order-instructions]')) return;
         const card = event.target.closest('[data-order-card]');
         cartItems[Number(card.dataset.orderIndex)].specialInstructions = event.target.value;
+        persistOrder();
       });
       dialog.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') closeDialog(screen);
@@ -1554,6 +1636,7 @@
           return;
         }
         shared.feeRate = Math.round(percent) / 100;
+        persistOrder();
         closeFeeDialog();
         if (syncAllScreens) syncAllScreens();
       });
@@ -1579,6 +1662,7 @@
           refreshTipView(screen, cartItems, tipSelection, shared.feeRate);
           refreshPaymentView(screen, cartItems, tipSelection, paymentChoice, shared.feeRate);
           phoneInput.value = shared.phone;
+          tipView.querySelector('[data-custom-tip-input] input').value = shared.customTip !== '' ? String(shared.customTip) : '';
           const pickupSelect = pickupView.querySelector('[data-pickup-select]');
           pickupSelect.querySelector('.rail-select__value').textContent = shared.pickupTime;
           pickupSelect.querySelectorAll('.rail-select__option').forEach((option) => {
