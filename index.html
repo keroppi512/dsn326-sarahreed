@@ -328,6 +328,8 @@
       ]
     };
 
+    const FEE_EXPLANATION = 'This service fee helps support the crew and keep the restaurant going.';
+
     const categoryLabels = {
       tacos: 'Tacos',
       burritos: 'Burritos & Bowls',
@@ -1501,7 +1503,7 @@
 
       screen.querySelectorAll('[data-fee-info]').forEach((infoButton) => {
         infoButton.addEventListener('click', () => {
-          showToast(screen, 'This service fee helps support the crew and keep the restaurant going.', 'info');
+          showToast(screen, FEE_EXPLANATION, 'info');
         });
       });
 
