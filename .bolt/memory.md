@@ -28,22 +28,23 @@
 - **Inline validation pattern**: red border + red helper line; descriptive, actionable, screen-reader-announced; errors clear once valid.
 - Fee line in breakdowns; at 0%: "$-.--" in disabled token, disclosure hidden from sticky bar.
 - Tertiary button is the low-emphasis styling; secondary features visually quiet (reorder = quiet tertiary link on card top row far right, no button row).
-- Gear-icon settings dialog contains an **abandonment funnel readout**: per-step counts of sessions reached and abandoned there, plus placed-vs-abandoned summary; refreshes on dialog open; shows a message if tracking backend is unavailable. Fee control remains in same dialog.
+- Gear-icon settings dialog contains an **abandonment funnel readout**: distinct-session counts per step, placed-vs-abandoned summary; refreshes on dialog open; shows a message if tracking backend is unavailable. Fee control in same dialog.
+- Settings access is **password-gated**: gear icon opens a "Staff access" Dialog (password field, error line for wrong entry, Cancel/X/backdrop/Escape exits); correct password opens the settings menu. Note: the gate is client-side only — the password ships in the page, so it is a deterrent, not real security.
 
 ## Decisions, constraints & rationale
 
 - **Pickup time options**: enabled with placeholder options (asap, 30 min, 1 hr, today 5:30/6:00 PM); helper text notes times are estimates; selection syncs across layouts.
 - Page background history: cards flattened to `surface/default`, page briefly `surface/subtle`, reverted to `surface/default` at user request.
 - **Shared session across layouts**: cart/quantities, current screen/step, tip (incl. custom), pickup time, phone number, and fee percentage carry across 768px.
-- **Dynamic service fee**: single shared percentage through all renderers; default 12%; resets on reload; set via gear icon (settings Dialog, 0–100 input, standard validation).
+- **Dynamic service fee**: single shared percentage through all renderers; default 12%; resets on reload; set via gear icon (settings Dialog). **Cap is 18** (was 100) — helper text, input limit, and save validation all enforce 0–18 whole numbers.
 - Screen 1 (menu): restaurant header, compact reorder card, scrollable menu cards with category tabs, customization Dialog, sticky footer cart bar.
 - **Cart line merging**: identical items merge into one Stepper line (cap 10); "Order again" pre-fills merged quantities. Drink sizes: 16 oz / 24 oz (+$1.25) from base price.
 - Pickup-time screen: readiness estimate, phone field with **blocking validation** before tip (exactly 10 digits, flexible formats, rejects leading 0/1 area codes).
 - Tip screen: selectable amounts, custom entry, "No tip", live totals. Payment: Apple Pay, Visa ending 4471, new card, cash.
 - Confirmation: generated number (e.g. "LB-482913"), total paid, text-confirmation note. "Start a new order" resets session and starts a **new tracking session**.
 - **Abandonment tracking (Supabase)**: every step arrival is recorded under an anonymous session id; leaving before completion marks the last step abandoned. Funnel report surfaced in the gear-icon settings dialog. Env keys injected into the page at serve/build time (dev server + build); tracker exposes `STEP_ORDER` for the dialog render; "Start a new order" triggers `startNewSession`.
-- **Tracking reliability fix**: Supabase client library was originally loaded from a public CDN; unreachability could silently disable tracking. Library is now **bundled with the app** (removed external script tag; kept config injection) in dev server and build, plus a guard so library failure can never crash the page. Requires republish to take effect on the live site.
-- **Funnel count dedupe fix**: repeated page visits inserted duplicate step rows for the same session, making per-step counts (e.g. "39 of 8") exceed session totals. Report now counts **distinct sessions per step**. Old duplicate rows remain in the data; counts self-correct as new sessions accumulate. Republish required.
+- **Tracking reliability fix**: Supabase client library is **bundled with the app** (removed external CDN script tag; kept config injection) in dev server and build, plus a guard so library failure can never crash the page. Requires republish to take effect on the live site.
+- **Funnel count dedupe fix**: report counts **distinct sessions per step** (older duplicate rows remain in data; counts self-correct). Republish required.
 - Alignment achieved via scoped rules pushing amounts to card edges, not left-packed gaps.
 
 ## Open questions & assumptions
@@ -53,4 +54,5 @@
 - Pickup-time options, readiness estimate, payment methods, confirmation number/text are placeholders; no real backend beyond the Supabase tracking.
 - Unresolved: whether compact layout keeps sticky footer cart bar alongside top-right cart button.
 - Open: fee persistence across reloads (currently session-only); other dialogs going near full-screen on phones; high-glare page-background handling.
-- Awaiting user confirmation that tracking and corrected funnel counts work after republish; if "not connected" persists, suspect browser-level blocking (e.g. privacy extension on the Supabase domain).
+- Open: whether the settings password gate should be hardened (e.g. moved server-side) if it ever protects something sensitive; user informed of client-side limitation.
+- Awaiting user confirmation that tracking, corrected funnel counts, the password gate, and the 18% fee cap work after republish; if "not connected" persists, suspect browser-level blocking (e.g. privacy extension on the Supabase domain).
