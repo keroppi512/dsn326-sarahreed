@@ -244,6 +244,8 @@
     </main>
   </div>
 
+  <div class="rail-toast-region" role="status" aria-live="polite" aria-label="Connection status" data-offline-region hidden></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_CONFIG = /*@SUPABASE_CONFIG@*/undefined;
@@ -1608,6 +1610,25 @@
     };
     window.addEventListener('resize', applyWindowDensity);
     applyWindowDensity();
+
+    const offlineRegion = document.querySelector('[data-offline-region]');
+    const setOfflineBanner = () => {
+      if (navigator.onLine) {
+        offlineRegion.hidden = true;
+        offlineRegion.replaceChildren();
+        return;
+      }
+      offlineRegion.innerHTML = `
+        <div class="rail-toast rail-toast--warning" role="alert">
+          <div class="rail-toast__icon" aria-hidden="true">!</div>
+          <div class="rail-toast__content"><span class="rail-toast__message">You're offline. Your order is safe &mdash; we'll reconnect automatically.</span></div>
+        </div>
+      `;
+      offlineRegion.hidden = false;
+    };
+    window.addEventListener('offline', setOfflineBanner);
+    window.addEventListener('online', setOfflineBanner);
+    setOfflineBanner();
   </script>
 </body>
 </html>
