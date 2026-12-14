@@ -16,6 +16,7 @@
 - **Color tokens**: Guest = paprika/gold palette; Line = dark cool-gray/indigo (unused for now).
 - **Page background**: `surface/default` (cards on `surface/raised`); interactive/status backgrounds keep their own tokens.
 - **Density is responsive**: phone below **768px**, tablet/laptop at 768px+, re-evaluated live on resize. All screens work in both layouts.
+- **Target sizes are environment-controlled, not density-controlled** (clarified to user): standard environment = 44px minimum / 48px comfortable targets in both densities; only high-glare (Line, unused) raises them to 56/64px.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
 - Customization Dialog goes **nearly full-screen on phones** (form scrolls independently); desktop/tablet unchanged.
@@ -29,7 +30,7 @@
 - Fee line in breakdowns; at 0%: "$-.--" in disabled token, disclosure hidden from sticky bar.
 - Tertiary button is the low-emphasis styling; secondary features visually quiet (reorder = quiet tertiary link on card top row far right).
 - Gear-icon settings dialog contains an **abandonment funnel readout**: distinct-session counts per step, placed-vs-abandoned summary; refreshes on dialog open; shows a message if tracking backend is unavailable. Fee control in same dialog.
-- Settings access is **password-gated**: gear icon opens a "Staff access" Dialog (password field, error line for wrong entry, Cancel/X/backdrop/Escape exits); correct password opens settings. Client-side only — a deterrent, not real security.
+- Settings access is **password-gated**: gear icon opens a "Staff access" Dialog (password field, error line for wrong entry, Cancel/X/backdrop/Escape exits); correct password opens settings. Client-side only — a deterrent, not real security. No stored password values in memory.
 - **Offline banner**: persistent warning toast-style banner (no dismiss, no auto-dismiss) near top of screen while offline: "You're offline. Your order is safe — we'll reconnect automatically." Hidden on reconnect; shows immediately if page loads offline. Floats above sticky cart bar. Built via Toast styling with a dedicated region before the script tags (build swaps CDN path to bundled copy — anchor at source, not output).
 
 ## Decisions, constraints & rationale
