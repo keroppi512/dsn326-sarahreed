@@ -1445,7 +1445,7 @@
           const current = deepest.get(row.session_id);
           if (!current || STEP_ORDER.indexOf(row.step) > STEP_ORDER.indexOf(current)) deepest.set(row.session_id, row.step);
         });
-        const reached = STEP_ORDER.map((step) => rows.filter((row) => row.step === step).length);
+        const reached = STEP_ORDER.map((step) => new Set(rows.filter((row) => row.step === step).map((row) => row.session_id)).size);
         const sessions = deepest.size;
         const completed = [...deepest.values()].filter((step) => step === 'confirmed').length;
         funnelReadout.innerHTML = STEP_ORDER.map((step, index) => {
