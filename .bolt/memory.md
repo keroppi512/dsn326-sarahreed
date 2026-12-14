@@ -14,7 +14,7 @@
 
 - **Hard constraint**: build only from `rail/components` and `rail/tokens.css` — no external colors, sizes, spacing, or ad-hoc styles. Token values cannot be edited.
 - **Color tokens**: Guest = paprika/gold palette; Line = dark cool-gray/indigo (unused for now).
-- **Page background**: `surface/default` (cards on `surface/raised`); surface backgrounds unified — base/structural surfaces use `surface/default`, interactive/status backgrounds keep their own tokens.
+- **Page background**: `surface/default` (cards on `surface/raised`); interactive/status backgrounds keep their own tokens.
 - **Density is responsive**: phone below **768px**, tablet/laptop at 768px+, re-evaluated live on resize. All screens work in both layouts.
 - **Environment variants**: standard, high-glare. Token categories: color, density, environment, radius, elevation, icon size.
 - **Components in use**: Card, ListRow, Dialog, Select, Checkbox, Input, Stepper, Tabs, Button, Toast, Badge, Ticket, Logo; header/sections/stack/inline layout helpers.
@@ -28,7 +28,7 @@
 - **Inline validation pattern**: red border + red helper line; descriptive, actionable, screen-reader-announced; errors clear once valid.
 - Fee line in breakdowns; at 0%: "$-.--" in disabled token, disclosure hidden from sticky bar.
 - Tertiary button is the low-emphasis styling; secondary features visually quiet (reorder = quiet tertiary link on card top row far right, no button row).
-- Gear-icon settings dialog now also contains an **abandonment funnel readout**: per-step counts of sessions reached and abandoned there, plus placed-vs-abandoned summary; refreshes on dialog open; shows a message if tracking backend is unavailable. Fee control remains in same dialog.
+- Gear-icon settings dialog contains an **abandonment funnel readout**: per-step counts of sessions reached and abandoned there, plus placed-vs-abandoned summary; refreshes on dialog open; shows a message if tracking backend is unavailable. Fee control remains in same dialog.
 
 ## Decisions, constraints & rationale
 
@@ -41,8 +41,9 @@
 - Pickup-time screen: readiness estimate, phone field with **blocking validation** before tip (exactly 10 digits, flexible formats, rejects leading 0/1 area codes).
 - Tip screen: selectable amounts, custom entry, "No tip", live totals. Payment: Apple Pay, Visa ending 4471, new card, cash.
 - Confirmation: generated number (e.g. "LB-482913"), total paid, text-confirmation note. "Start a new order" resets session and starts a **new tracking session**.
-- **Abandonment tracking (Supabase)**: user-requested measurement of transaction abandonment. Every step arrival is recorded under an anonymous session id; leaving before completion marks the last step abandoned. Funnel report surfaced in the gear-icon settings dialog. Env keys injected into the page at serve/build time (dev server + build); tracker exposes `STEP_ORDER` for the dialog render; "Start a new order" triggers `startNewSession`.
-- **Tracking reliability fix**: the Supabase client library was originally loaded from a public CDN (cdn.jsdelivr.net); CDN unreachability could silently disable tracking and show "not connected". Library is now **bundled with the app** (removed external script tag; kept config injection) in both dev server and build, plus a guard so library failure can never crash the page. Verified DB read works and data exists; requires republish to take effect on the live site.
+- **Abandonment tracking (Supabase)**: every step arrival is recorded under an anonymous session id; leaving before completion marks the last step abandoned. Funnel report surfaced in the gear-icon settings dialog. Env keys injected into the page at serve/build time (dev server + build); tracker exposes `STEP_ORDER` for the dialog render; "Start a new order" triggers `startNewSession`.
+- **Tracking reliability fix**: Supabase client library was originally loaded from a public CDN; unreachability could silently disable tracking. Library is now **bundled with the app** (removed external script tag; kept config injection) in dev server and build, plus a guard so library failure can never crash the page. Requires republish to take effect on the live site.
+- **Funnel count dedupe fix**: repeated page visits inserted duplicate step rows for the same session, making per-step counts (e.g. "39 of 8") exceed session totals. Report now counts **distinct sessions per step**. Old duplicate rows remain in the data; counts self-correct as new sessions accumulate. Republish required.
 - Alignment achieved via scoped rules pushing amounts to card edges, not left-packed gaps.
 
 ## Open questions & assumptions
@@ -52,4 +53,4 @@
 - Pickup-time options, readiness estimate, payment methods, confirmation number/text are placeholders; no real backend beyond the Supabase tracking.
 - Unresolved: whether compact layout keeps sticky footer cart bar alongside top-right cart button.
 - Open: fee persistence across reloads (currently session-only); other dialogs going near full-screen on phones; high-glare page-background handling.
-- Awaiting user confirmation that tracking works after republish; if "not connected" persists, suspect browser-level blocking (e.g. privacy extension on the Supabase domain).
+- Awaiting user confirmation that tracking and corrected funnel counts work after republish; if "not connected" persists, suspect browser-level blocking (e.g. privacy extension on the Supabase domain).
